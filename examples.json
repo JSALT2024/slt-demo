@@ -1,0 +1,38 @@
+{
+  "book": {
+    "title": "Book",
+    "video_path": "examples/displayed/book.mp4",
+    "keypoints_path": "examples/displayed/book_keypoints.json",
+    "keypoints_video_path": "examples/displayed/book_keypoints.mp4"
+  },
+  "deaf": {
+    "title": "Deaf",
+    "video_path": "examples/displayed/deaf.mp4",
+    "keypoints_path": "examples/displayed/deaf_keypoints.json",
+    "keypoints_video_path": "examples/displayed/deaf_keypoints.mp4"
+  },
+  "fine": {
+    "title": "Fine",
+    "video_path": "examples/displayed/fine.mp4",
+    "keypoints_path": "examples/displayed/fine_keypoints.json",
+    "keypoints_video_path": "examples/displayed/fine_keypoints.mp4"
+  },
+  "help": {
+    "title": "Help",
+    "video_path": "examples/displayed/help.mp4",
+    "keypoints_path": "examples/displayed/help_keypoints.json",
+    "keypoints_video_path": "examples/displayed/help_keypoints.mp4"
+  },
+  "no": {
+    "title": "No",
+    "video_path": "examples/displayed/no.mp4",
+    "keypoints_path": "examples/displayed/no_keypoints.json",
+    "keypoints_video_path": "examples/displayed/no_keypoints.mp4"
+  },
+  "purple": {
+    "title": "Purple",
+    "video_path": "examples/displayed/purple.mp4",
+    "keypoints_path": "examples/displayed/purple_keypoints.json",
+    "keypoints_video_path": "examples/displayed/purple_keypoints.mp4"
+  }
+}

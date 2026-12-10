@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1800" viewBox="0 0 1800 1800">
+  <!-- slt-demo: how the Uni_Sign/ package works. -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+    <style>
+      .box   { fill: #fff; stroke: #000; stroke-width: 2; }
+      .det   { fill: #fff; stroke: #000; stroke-width: 1.5; stroke-dasharray: 10 6; }
+      .edge  { fill: none; stroke: #000; stroke-width: 2.5; marker-end: url(#arrow); }
+      .line  { fill: none; stroke: #000; stroke-width: 2.5; }
+      .grid  { fill: none; stroke: #000; stroke-width: 1; }
+      .title { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 46px; font-weight: bold; }
+      .h     { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 28px; font-weight: bold; }
+      .t     { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 22px; font-weight: bold; }
+      .desc  { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 20px; }
+      .b     { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 20px; font-weight: bold; }
+      .off   { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 20px; fill: #888; }
+      .note  { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 21px; fill: #444; }
+      .small { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 17px; font-style: italic; fill: #444; }
+      .code  { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 19px; }
+      .cs    { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 17px; }
+      .fn    { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 22px; font-weight: bold; }
+      .cell  { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 18px; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1800" fill="#fff"/>
+
+  <!-- Title -->
+  <text class="title" x="900" y="88" text-anchor="middle">Uni_Sign/</text>
+  <text class="note" x="900" y="130" text-anchor="middle">Pose-only Uni-Sign from zeleznyt/Uni-Sign (commit 49af48c, see UPSTREAM.md): keypoints in, English text out</text>
+
+  <!-- ============================ 1 · files ============================ -->
+  <text class="h" x="60" y="200">1 · What is in the folder</text>
+  <rect class="box" x="60" y="220" width="1680" height="320"/>
+  <path class="line" d="M60,265 H1740"/>
+  <path class="grid" d="M420,220 V540 M1200,220 V540"/>
+  <path class="grid" d="M60,310 H1740 M60,355 H1740 M60,400 H1740 M60,445 H1740 M60,490 H1740"/>
+  <text class="t" x="80" y="251">file</text>
+  <text class="t" x="440" y="251">what it is</text>
+  <text class="t" x="1220" y="251">in the demo</text>
+
+  <text class="code" x="80" y="295" font-weight="bold">models.py</text>
+  <text class="desc" x="440" y="295">the Uni_Sign network: ST-GCN pose encoder + mT5 language model</text>
+  <text class="b" x="1220" y="295">forward() + generate(), step 3</text>
+
+  <text class="code" x="80" y="340" font-weight="bold">datasets.py</text>
+  <text class="desc" x="440" y="340">training data loaders, plus the keypoint helpers they use</text>
+  <text class="b" x="1220" y="340">4 helpers, step 2 (section 2)</text>
+
+  <text class="code" x="80" y="385" font-weight="bold">stgcn_layers/</text>
+  <text class="desc" x="440" y="385">Graph: which joints are connected · ST-GCN blocks</text>
+  <text class="b" x="1220" y="385">inside models.py</text>
+
+  <text class="code" x="80" y="430" font-weight="bold">unisign_model/</text>
+  <text class="desc" x="440" y="430">mT5-base config + tokenizer; checkpoints *-wlasl / *-ytasl.pth</text>
+  <text class="b" x="1220" y="430">config, tokenizer, weights</text>
+
+  <text class="code" x="80" y="475">normalization.py</text>
+  <text class="desc" x="440" y="475">sign-space normalization of the keypoints</text>
+  <text class="off" x="1220" y="475">not used: normalization = 'none'</text>
+
+  <text class="code" x="80" y="520">deformable_attention_2d.py</text>
+  <text class="desc" x="440" y="520">fuses RGB hand crops with the pose features</text>
+  <text class="off" x="1220" y="520">not used: rgb_support = False</text>
+
+  <!-- ============================ 2 · input ============================ -->
+  <text class="h" x="60" y="610">2 · Step 2: keypoints → model input (datasets.load_part_kp_YTASL, layout 'pruned')</text>
+
+  <rect class="box" x="60" y="630" width="405" height="120"/>
+  <text class="t" x="80" y="664">body · 9 points</text>
+  <text class="desc" x="80" y="696">pose 0, 7, 8, 11–16: nose, ears,</text>
+  <text class="desc" x="80" y="722">shoulders, elbows, wrists</text>
+
+  <rect class="box" x="485" y="630" width="405" height="120"/>
+  <text class="t" x="505" y="664">left hand · 21 points</text>
+  <text class="desc" x="505" y="696">all hand points; a missing hand</text>
+  <text class="desc" x="505" y="722">becomes zeros with conf 0</text>
+
+  <rect class="box" x="910" y="630" width="405" height="120"/>
+  <text class="t" x="930" y="664">right hand · 21 points</text>
+  <text class="desc" x="930" y="696">the same for the right hand</text>
+
+  <rect class="box" x="1335" y="630" width="405" height="120"/>
+  <text class="t" x="1355" y="664">face_all · 18 points</text>
+  <text class="desc" x="1355" y="696">of 478: lips, nose, eyes, irises,</text>
+  <text class="desc" x="1355" y="722">cheeks, jaw, chin</text>
+
+  <text class="desc" x="60" y="790">Each point is (x, y, conf) in the 512 × 512 sign space; conf = 1 if found, 0 if filled in. At most 256 frames, evenly picked</text>
+  <text class="desc" x="60" y="818">(select_frame_indices). One tensor per part, e.g. body (1, T, 9, 3), plus an attention mask of ones over the T frames.</text>
+
+  <!-- ============================ 3 · forward ============================ -->
+  <text class="h" x="60" y="890">3 · Step 3: Uni_Sign.forward() · one pose token per frame</text>
+
+  <!-- column headers -->
+  <text class="small" x="280" y="926">proj_linear</text>
+  <text class="small" x="470" y="926">spatial ST-GCN</text>
+  <text class="small" x="750" y="926">context from body</text>
+  <text class="small" x="990" y="926">temporal ST-GCN</text>
+  <text class="small" x="1260" y="926">pool</text>
+
+  <!-- lanes: y = 940, 1010, 1080, 1150 (height 56) -->
+  <g>
+    <text class="b" x="60" y="975">body</text>
+    <text class="b" x="60" y="1045">left hand</text>
+    <text class="b" x="60" y="1115">right hand</text>
+    <text class="b" x="60" y="1185">face_all</text>
+  </g>
+  <g class="cell">
+    <!-- arrows per lane -->
+    <path class="edge" d="M210,968 H280 M440,968 H470 M720,968 H750 M960,968 H990 M1230,968 H1260 M1440,968 H1480"/>
+    <path class="edge" d="M210,1038 H280 M440,1038 H470 M720,1038 H750 M960,1038 H990 M1230,1038 H1260 M1440,1038 H1480"/>
+    <path class="edge" d="M210,1108 H280 M440,1108 H470 M720,1108 H750 M960,1108 H990 M1230,1108 H1260 M1440,1108 H1480"/>
+    <path class="edge" d="M210,1178 H280 M440,1178 H470 M720,1178 H750 M960,1178 H990 M1230,1178 H1260 M1440,1178 H1480"/>
+  </g>
+  <!-- cells -->
+  <rect class="box" x="280" y="940" width="160" height="56"/><text class="cell" x="360" y="974" text-anchor="middle">3 → 64</text>
+  <rect class="box" x="280" y="1010" width="160" height="56"/><text class="cell" x="360" y="1044" text-anchor="middle">3 → 64</text>
+  <rect class="box" x="280" y="1080" width="160" height="56"/><text class="cell" x="360" y="1114" text-anchor="middle">3 → 64</text>
+  <rect class="box" x="280" y="1150" width="160" height="56"/><text class="cell" x="360" y="1184" text-anchor="middle">3 → 64</text>
+
+  <rect class="box" x="470" y="940" width="250" height="56"/><text class="cell" x="595" y="974" text-anchor="middle">64 → 128 → 256</text>
+  <rect class="box" x="470" y="1010" width="250" height="56"/><text class="cell" x="595" y="1044" text-anchor="middle">64 → 128 → 256</text>
+  <rect class="box" x="470" y="1080" width="250" height="56"/><text class="cell" x="595" y="1114" text-anchor="middle">64 → 128 → 256</text>
+  <rect class="box" x="470" y="1150" width="250" height="56"/><text class="cell" x="595" y="1184" text-anchor="middle">64 → 128 → 256</text>
+
+  <rect class="det" x="750" y="940" width="210" height="56"/><text class="cell" x="855" y="974" text-anchor="middle">—</text>
+  <rect class="box" x="750" y="1010" width="210" height="56"/><text class="cell" x="855" y="1044" text-anchor="middle">+ left wrist</text>
+  <rect class="box" x="750" y="1080" width="210" height="56"/><text class="cell" x="855" y="1114" text-anchor="middle">+ right wrist</text>
+  <rect class="box" x="750" y="1150" width="210" height="56"/><text class="cell" x="855" y="1184" text-anchor="middle">+ nose</text>
+
+  <rect class="box" x="990" y="940" width="240" height="56"/><text class="cell" x="1110" y="974" text-anchor="middle">3 × 256, 5 frames</text>
+  <rect class="box" x="990" y="1010" width="240" height="56"/><text class="cell" x="1110" y="1044" text-anchor="middle">3 × 256, 5 frames</text>
+  <rect class="box" x="990" y="1080" width="240" height="56"/><text class="cell" x="1110" y="1114" text-anchor="middle">3 × 256, 5 frames</text>
+  <rect class="box" x="990" y="1150" width="240" height="56"/><text class="cell" x="1110" y="1184" text-anchor="middle">3 × 256, 5 frames</text>
+
+  <rect class="box" x="1260" y="940" width="180" height="56"/><text class="cell" x="1350" y="974" text-anchor="middle">→ T × 256</text>
+  <rect class="box" x="1260" y="1010" width="180" height="56"/><text class="cell" x="1350" y="1044" text-anchor="middle">→ T × 256</text>
+  <rect class="box" x="1260" y="1080" width="180" height="56"/><text class="cell" x="1350" y="1114" text-anchor="middle">→ T × 256</text>
+  <rect class="box" x="1260" y="1150" width="180" height="56"/><text class="cell" x="1350" y="1184" text-anchor="middle">→ T × 256</text>
+
+  <!-- body context taps -->
+  <path class="grid" d="M735,968 V1180" style="stroke-dasharray:4 4"/>
+  <path class="grid" d="M720,968 H735"/>
+  <path class="grid" d="M735,1038 H750 M735,1108 H750 M735,1178 H750"/>
+
+  <!-- concat -->
+  <rect class="box" x="1480" y="940" width="260" height="266" style="stroke-width:4px"/>
+  <text class="b" x="1500" y="976">concatenate</text>
+  <text class="desc" x="1500" y="1004">4 × 256 = 1024</text>
+  <text class="desc" x="1500" y="1032">+ part_para</text>
+  <text class="b" x="1500" y="1074">pose_proj</text>
+  <text class="desc" x="1500" y="1102">1024 → 768</text>
+  <text class="b" x="1500" y="1150">T pose tokens</text>
+  <text class="desc" x="1500" y="1178">768 each = mT5 size</text>
+
+  <text class="small" x="60" y="1240">spatial = within one frame, along the joint graph (Graph layouts pruned_ytasl_* in stgcn_layers/gcn_utils.py) · temporal = also across 5 neighbouring frames</text>
+  <text class="small" x="60" y="1264">pool = mean over the joints · the left and right hand share the same weights · context = the body feature of that wrist or the nose is added</text>
+
+  <!-- ============================ 4 · mT5 ============================ -->
+  <text class="h" x="60" y="1330">4 · Then mT5-base turns the pose tokens into text</text>
+
+  <path class="edge" d="M1610,1206 V1290 H880 V1370"/>
+  <path class="edge" d="M400,1420 H460"/>
+  <path class="edge" d="M940,1420 H980"/>
+  <path class="edge" d="M1220,1420 H1260"/>
+  <path class="edge" d="M1500,1420 H1540"/>
+
+  <rect class="box" x="60" y="1370" width="340" height="100"/>
+  <text class="b" x="80" y="1402">prefix text</text>
+  <text class="cs" x="80" y="1428">"Translate sign language</text>
+  <text class="cs" x="80" y="1450">video to English: "</text>
+
+  <rect class="box" x="460" y="1370" width="480" height="100"/>
+  <text class="b" x="480" y="1402">input embeddings</text>
+  <text class="cs" x="480" y="1428">[ prefix tokens | T pose tokens ]</text>
+  <text class="desc" x="480" y="1456">+ the attention mask</text>
+
+  <rect class="box" x="980" y="1370" width="240" height="100"/>
+  <text class="b" x="1000" y="1402">mT5 encoder</text>
+  <text class="desc" x="1000" y="1430">12 layers</text>
+
+  <rect class="box" x="1260" y="1370" width="240" height="100"/>
+  <text class="b" x="1280" y="1402">mT5 decoder</text>
+  <text class="desc" x="1280" y="1430">generate(): beam</text>
+  <text class="desc" x="1280" y="1456">search 4, ≤ 100 tokens</text>
+
+  <rect class="box" x="1540" y="1370" width="200" height="100" rx="40" style="stroke-width:4px"/>
+  <text class="b" x="1640" y="1412" text-anchor="middle">decode</text>
+  <text class="desc" x="1640" y="1440" text-anchor="middle">→ "book"</text>
+
+  <text class="small" x="60" y="1510">forward() returns the input embeddings and mask; generate() runs mT5 on them; backend.run_translation decodes the tokens with the tokenizer.</text>
+  <text class="small" x="60" y="1534">forward() also computes a training loss against an empty sentence, which inference ignores. The mT5 layers are built from config.json and get</text>
+  <text class="small" x="60" y="1558">every weight from the checkpoint (load_state_dict strict=True), so no separate mT5 download is needed.</text>
+
+  <!-- ============================ Legend ============================ -->
+  <rect class="box" x="60" y="1650" width="1680" height="70"/>
+  <rect class="box" x="90" y="1670" width="56" height="30"/>
+  <text class="desc" x="160" y="1692">layer / step</text>
+  <rect class="box" x="370" y="1670" width="56" height="30" style="stroke-width:4px"/>
+  <text class="desc" x="440" y="1692">result</text>
+  <rect class="det" x="590" y="1670" width="56" height="30"/>
+  <text class="desc" x="660" y="1692">nothing added</text>
+  <path class="edge" d="M880,1685 H950"/>
+  <text class="desc" x="964" y="1692">data flow</text>
+  <text class="cell" x="1160" y="1692">a → b = feature size</text>
+  <text class="off" x="1450" y="1692">grey = not used</text>
+</svg>

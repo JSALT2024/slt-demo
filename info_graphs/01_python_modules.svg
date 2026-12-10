@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1800" viewBox="0 0 1800 1800">
+  <!-- slt-demo: Python module map. Arrows point from the importing file to the imported file. -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+    <style>
+      .box   { fill: #fff; stroke: #000; stroke-width: 2; }
+      .entry { stroke-width: 5; }
+      .frame { fill: none; stroke: #000; stroke-width: 2; stroke-dasharray: 12 8; }
+      .edge  { fill: none; stroke: #000; stroke-width: 2.5; marker-end: url(#arrow); }
+      .bus   { fill: none; stroke: #000; stroke-width: 2.5; }
+      .file  { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 27px; font-weight: bold; }
+      .file2 { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 22px; font-weight: bold; }
+      .sub   { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 18px; fill: #444; }
+      .desc  { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 20px; }
+      .t     { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 22px; font-weight: bold; }
+      .title { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 46px; font-weight: bold; }
+      .note  { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 21px; fill: #444; }
+      .label { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 18px; font-style: italic; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1800" fill="#fff"/>
+
+  <!-- Title -->
+  <text class="title" x="900" y="88" text-anchor="middle">Python module map</text>
+  <text class="note" x="900" y="130" text-anchor="middle">Arrow = “imports”: from the importing file to the imported file</text>
+
+  <!-- ===================== Edges (drawn first, boxes cover their ends) ===================== -->
+  <!-- app.py -> handle_gradio.py / backend.py -->
+  <path class="edge" d="M680,260 H360 V400"/>
+  <path class="edge" d="M900,320 V600"/>
+  <!-- handle_gradio.py -> backend.py -->
+  <path class="edge" d="M580,460 H800 V600"/>
+  <!-- handle_gradio.py -> handle_video.py (left corridor) -->
+  <path class="edge" d="M140,460 H90 V1160 H140"/>
+  <!-- backend.py -> handle_cpu_gpu.py -->
+  <path class="edge" d="M680,660 H580"/>
+  <!-- backend.py -> bus -> predict_pose / visualize_pose / Uni_Sign / lower bus -->
+  <path class="bus" d="M900,720 V780"/>
+  <path class="bus" d="M350,780 H1420"/>
+  <path class="edge" d="M350,780 V840"/>
+  <path class="edge" d="M810,780 V840"/>
+  <path class="edge" d="M1420,780 V830"/>
+  <text class="label" x="1435" y="808">models, datasets</text>
+  <path class="bus" d="M1060,780 V1040"/>
+  <!-- lower bus: backend, predict_pose, visualize_pose -> handle_video, handle_logging -->
+  <path class="bus" d="M350,960 V1040"/>
+  <path class="bus" d="M810,960 V1040"/>
+  <path class="bus" d="M350,1040 H1060"/>
+  <circle cx="810" cy="1040" r="6"/>
+  <circle cx="450" cy="1040" r="6"/>
+  <circle cx="910" cy="1040" r="6"/>
+  <path class="edge" d="M450,1040 V1100"/>
+  <path class="edge" d="M910,1040 V1100"/>
+  <text class="label" x="468" y="1077">backend, predict_pose and visualize_pose import both</text>
+  <!-- inside Uni_Sign/ -->
+  <path class="edge" d="M1160,1000 V1090 H1190"/>
+  <path class="edge" d="M1160,1000 V1230 H1190"/>
+  <path class="edge" d="M1160,1420 V1500 H1190"/>
+
+  <!-- ===================== Demo files ===================== -->
+  <!-- app.py (entry point) -->
+  <rect class="box entry" x="680" y="200" width="440" height="120"/>
+  <text class="file" x="700" y="240">app.py</text>
+  <text class="desc" x="700" y="274">Entry point: builds the Gradio UI,</text>
+  <text class="desc" x="700" y="300">wires its events and launches the server.</text>
+
+  <!-- handle_gradio.py -->
+  <rect class="box" x="140" y="400" width="440" height="120"/>
+  <text class="file" x="160" y="440">handle_gradio.py</text>
+  <text class="desc" x="160" y="474">Gradio event handlers: video input,</text>
+  <text class="desc" x="160" y="500">modals, translation with live progress.</text>
+
+  <!-- handle_cpu_gpu.py -->
+  <rect class="box" x="140" y="600" width="440" height="120"/>
+  <text class="file" x="160" y="640">handle_cpu_gpu.py</text>
+  <text class="desc" x="160" y="674">Picks the device and precision;</text>
+  <text class="desc" x="160" y="700">Hugging Face ZeroGPU support.</text>
+
+  <!-- backend.py -->
+  <rect class="box" x="680" y="600" width="440" height="120"/>
+  <text class="file" x="700" y="640">backend.py</text>
+  <text class="desc" x="700" y="674">Loads Uni-Sign; runs pose estimation,</text>
+  <text class="desc" x="700" y="700">keypoint preparation and translation.</text>
+
+  <!-- predict_pose.py -->
+  <rect class="box" x="140" y="840" width="420" height="120"/>
+  <text class="file" x="160" y="880">predict_pose.py</text>
+  <text class="desc" x="160" y="914">YOLO person crop + MediaPipe pose,</text>
+  <text class="desc" x="160" y="940">hand and face keypoints per frame.</text>
+
+  <!-- visualize_pose.py -->
+  <rect class="box" x="600" y="840" width="420" height="120"/>
+  <text class="file" x="620" y="880">visualize_pose.py</text>
+  <text class="desc" x="620" y="914">Draws keypoints and skeletons onto</text>
+  <text class="desc" x="620" y="940">the frames, encodes an H.264 preview.</text>
+
+  <!-- handle_video.py -->
+  <rect class="box" x="140" y="1100" width="420" height="120"/>
+  <text class="file" x="160" y="1140">handle_video.py</text>
+  <text class="desc" x="160" y="1174">ffmpeg H.264 encoding; webcam</text>
+  <text class="desc" x="160" y="1200">recordings converted to 30 fps.</text>
+
+  <!-- handle_logging.py -->
+  <rect class="box" x="600" y="1100" width="420" height="120"/>
+  <text class="file" x="620" y="1140">handle_logging.py</text>
+  <text class="desc" x="620" y="1174">Timed progress log lines for the</text>
+  <text class="desc" x="620" y="1200">console and the page.</text>
+
+  <!-- ===================== Uni_Sign/ package ===================== -->
+  <rect class="frame" x="1100" y="830" width="640" height="750"/>
+  <text class="file" x="1130" y="872">Uni_Sign/</text>
+  <text class="note" x="1290" y="870">model code from zeleznyt/Uni-Sign</text>
+
+  <rect class="box" x="1130" y="900" width="580" height="100"/>
+  <text class="file" x="1150" y="938">models.py</text>
+  <text class="desc" x="1150" y="974">Uni_Sign network: ST-GCN pose encoder + mT5 decoder.</text>
+
+  <rect class="box" x="1190" y="1030" width="520" height="120"/>
+  <text class="file" x="1210" y="1068">stgcn_layers/</text>
+  <text class="sub" x="1210" y="1096">gcn_utils.py · stgcn_block.py</text>
+  <text class="desc" x="1210" y="1130">Skeleton graph and spatio-temporal GCN blocks.</text>
+
+  <rect class="box" x="1190" y="1180" width="520" height="100"/>
+  <text class="file" x="1210" y="1218">deformable_attention_2d.py</text>
+  <text class="desc" x="1210" y="1254">2D deformable attention (lucidrains).</text>
+
+  <rect class="box" x="1130" y="1320" width="580" height="100"/>
+  <text class="file" x="1150" y="1358">datasets.py</text>
+  <text class="desc" x="1150" y="1394">Keypoint loading, gap filling, frame sampling.</text>
+
+  <rect class="box" x="1190" y="1450" width="520" height="100"/>
+  <text class="file" x="1210" y="1488">normalization.py</text>
+  <text class="desc" x="1210" y="1524">Local and global keypoint normalization.</text>
+
+  <!-- ===================== Legend ===================== -->
+  <rect class="box" x="140" y="1640" width="1600" height="70"/>
+  <rect class="box entry" x="200" y="1660" width="56" height="30"/>
+  <text class="desc" x="272" y="1682">entry point (python app.py)</text>
+  <rect class="box" x="700" y="1660" width="56" height="30"/>
+  <text class="desc" x="772" y="1682">Python file</text>
+  <rect class="frame" x="1040" y="1660" width="56" height="30"/>
+  <text class="desc" x="1112" y="1682">folder</text>
+  <path class="edge" d="M1380,1675 H1450"/>
+  <text class="desc" x="1466" y="1682">imports</text>
+</svg>
