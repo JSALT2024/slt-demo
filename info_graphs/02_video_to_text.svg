@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1800" viewBox="0 0 1800 1800">
+  <!-- slt-demo: the whole path from a video to the translated text and the keypoint video. -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+    <style>
+      .box   { fill: #fff; stroke: #000; stroke-width: 2; }
+      .det   { fill: #fff; stroke: #000; stroke-width: 1.5; stroke-dasharray: 10 6; }
+      .edge  { fill: none; stroke: #000; stroke-width: 2.5; marker-end: url(#arrow); }
+      .line  { fill: none; stroke: #000; stroke-width: 2.5; }
+      .grid  { fill: none; stroke: #000; stroke-width: 1; }
+      .title { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 46px; font-weight: bold; }
+      .h     { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 28px; font-weight: bold; }
+      .t     { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 22px; font-weight: bold; }
+      .desc  { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 20px; }
+      .b     { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 20px; font-weight: bold; }
+      .note  { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 21px; fill: #444; }
+      .small { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 17px; font-style: italic; fill: #444; }
+      .code  { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 19px; }
+      .cs    { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 17px; }
+      .fn    { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 22px; font-weight: bold; }
+      .where { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 16px; fill: #444; }
+      .seg   { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 19px; font-weight: bold; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1800" fill="#fff"/>
+
+  <!-- Title -->
+  <text class="title" x="900" y="88" text-anchor="middle">From a video to text</text>
+  <text class="note" x="900" y="130" text-anchor="middle">Everything that happens between choosing a video and reading its translation and keypoint video</text>
+
+  <!-- ============================ 1 · page ============================ -->
+  <text class="h" x="60" y="195">1 · From the page to the backend</text>
+
+  <path class="edge" d="M450,265 H490"/>
+  <path class="edge" d="M880,265 H920"/>
+  <path class="edge" d="M1310,265 H1350"/>
+  <path class="edge" d="M1545,315 V350 H35 V495 H60"/>
+
+  <rect class="box" x="60" y="215" width="390" height="100"/>
+  <text class="t" x="80" y="249">You pick a video</text>
+  <text class="desc" x="80" y="279">upload, webcam, example</text>
+  <text class="desc" x="80" y="303">or a trimmed video</text>
+
+  <rect class="box" x="490" y="215" width="390" height="100"/>
+  <text class="t" x="510" y="249">handle_gradio.py</text>
+  <text class="desc" x="510" y="279">converted to H.264 if needed</text>
+  <text class="desc" x="510" y="303">→ current_video</text>
+
+  <rect class="box" x="920" y="215" width="390" height="100"/>
+  <text class="t" x="940" y="249">Translate</text>
+  <text class="desc" x="940" y="279">runs the pipeline in a thread</text>
+  <text class="desc" x="940" y="303">and streams its progress</text>
+
+  <rect class="box" x="1350" y="215" width="390" height="100"/>
+  <text class="t" x="1370" y="249">backend.process_input()</text>
+  <text class="desc" x="1370" y="279">step 0: models loaded once</text>
+  <text class="where" x="1720" y="303" text-anchor="end">backend.py</text>
+
+  <!-- ============================ 2 · keypoints ============================ -->
+  <text class="h" x="60" y="410">2 · From video to keypoints (steps 1a–1d)</text>
+
+  <path class="edge" d="M450,495 H490"/>
+  <path class="edge" d="M880,495 H920"/>
+  <path class="edge" d="M1310,495 H1350"/>
+
+  <rect class="box" x="60" y="430" width="390" height="130"/>
+  <text class="t" x="80" y="464">1a · OpenCV</text>
+  <text class="desc" x="80" y="494">all frames as RGB images</text>
+  <text class="desc" x="80" y="518">+ the frame rate (fps)</text>
+  <text class="where" x="430" y="546" text-anchor="end">predict_pose.load_video_cv</text>
+
+  <rect class="box" x="490" y="430" width="390" height="130"/>
+  <text class="t" x="510" y="464">1b · YOLOv8n-pose</text>
+  <text class="desc" x="510" y="494">finds the signer → one crop</text>
+  <text class="desc" x="510" y="518">box for the whole video</text>
+  <text class="where" x="860" y="546" text-anchor="end">predict_pose.py · POSE_DEVICE</text>
+
+  <rect class="box" x="920" y="430" width="390" height="130"/>
+  <text class="t" x="940" y="464">1c · MediaPipe</text>
+  <text class="desc" x="940" y="494">per frame: pose 33, hands</text>
+  <text class="desc" x="940" y="518">2 × 21, face 478 points</text>
+  <text class="where" x="1290" y="546" text-anchor="end">predict_pose.py · CPU</text>
+
+  <rect class="box" x="1350" y="430" width="390" height="130"/>
+  <text class="t" x="1370" y="464">1d · sign space</text>
+  <text class="desc" x="1370" y="494">face and hand boxes; points</text>
+  <text class="desc" x="1370" y="518">also scaled to 512 × 512</text>
+  <text class="where" x="1720" y="546" text-anchor="end">predict_pose.py</text>
+
+  <rect class="det" x="60" y="590" width="1040" height="70"/>
+  <text class="desc" x="80" y="620">Examples with precomputed keypoints (examples.json) skip 1a–1e: their keypoints JSON</text>
+  <text class="desc" x="80" y="646">and finished keypoint video are loaded from disk instead.</text>
+
+  <!-- keypoints JSON, saved right after 1d -->
+  <path class="edge" d="M1545,627 H1520"/>
+  <rect class="box" x="1140" y="582" width="380" height="90"/>
+  <text class="b" x="1160" y="610">keypoints JSON saved</text>
+  <text class="where" x="1500" y="610" text-anchor="end">backend.py</text>
+  <text class="cs" x="1160" y="636">&lt;temp&gt;/slt_keypoints/</text>
+  <text class="cs" x="1160" y="658">keypoints_&lt;ms&gt;.json</text>
+
+  <!-- split -->
+  <path class="line" d="M1545,560 V690"/>
+  <path class="edge" d="M1545,690 H1000 V745"/>
+  <path class="edge" d="M1545,690 H1640 V745"/>
+
+  <!-- ============================ 3 · translation ============================ -->
+  <text class="h" x="60" y="725">3 · Translation (steps 2–4)</text>
+
+  <path class="edge" d="M580,825 H580 V855"/>
+  <path class="edge" d="M580,935 V965"/>
+  <path class="edge" d="M580,1045 V1075"/>
+  <path class="edge" d="M580,1155 V1185"/>
+
+  <rect class="box" x="60" y="745" width="1040" height="80"/>
+  <text class="t" x="80" y="777">2 · sign-space keypoints → tensors</text>
+  <text class="desc" x="80" y="806">69 points per frame (body 9, hands 2 × 21, face 18), each (x, y, conf), at most 256 frames</text>
+  <text class="where" x="1080" y="777" text-anchor="end">backend.py + Uni_Sign/datasets.py</text>
+
+  <rect class="box" x="60" y="855" width="1040" height="80"/>
+  <text class="t" x="80" y="887">3 · ST-GCN pose encoder</text>
+  <text class="desc" x="80" y="916">graph convolutions per body part, within a frame and across 5 frames → one 768-number token per frame</text>
+  <text class="where" x="1080" y="887" text-anchor="end">Uni_Sign/models.py · DEVICE, @spaces.GPU</text>
+
+  <rect class="box" x="60" y="965" width="1040" height="80"/>
+  <text class="t" x="80" y="997">3 · mT5 encoder</text>
+  <text class="desc" x="80" y="1026">reads [ "Translate sign language video to English: " | the pose tokens ]</text>
+  <text class="where" x="1080" y="997" text-anchor="end">mT5-base, 12 layers</text>
+
+  <rect class="box" x="60" y="1075" width="1040" height="80"/>
+  <text class="t" x="80" y="1107">3 · mT5 decoder</text>
+  <text class="desc" x="80" y="1136">writes the sentence token by token: beam search with 4 beams, at most 100 tokens</text>
+  <text class="where" x="1080" y="1107" text-anchor="end">mT5-base, 12 layers</text>
+
+  <rect class="box" x="60" y="1185" width="1040" height="80" rx="40" style="stroke-width:4px"/>
+  <text class="t" x="100" y="1218">4 · text → the Translation card</text>
+  <text class="desc" x="100" y="1246">tokens decoded by the mT5 tokenizer, e.g. "book"</text>
+
+  <!-- ============================ 4 · keypoint video ============================ -->
+  <text class="h" x="1180" y="725">4 · Keypoint video (1e)</text>
+
+  <path class="edge" d="M1460,825 V855"/>
+  <path class="edge" d="M1460,935 V965"/>
+  <path class="edge" d="M1460,1045 V1075"/>
+
+  <rect class="box" x="1180" y="745" width="560" height="80"/>
+  <text class="t" x="1200" y="777">keypoints in video pixels</text>
+  <text class="desc" x="1200" y="806">+ the face and hand boxes</text>
+
+  <rect class="box" x="1180" y="855" width="560" height="80"/>
+  <text class="t" x="1200" y="887">draw on every frame</text>
+  <text class="desc" x="1200" y="916">scaled to 1080 px high, coloured skeleton</text>
+
+  <rect class="box" x="1180" y="965" width="560" height="80"/>
+  <text class="t" x="1200" y="997">ffmpeg → H.264 .mp4</text>
+  <text class="desc" x="1200" y="1026">in &lt;temp&gt;/slt_keypoints/, next to the JSON (same time)</text>
+
+  <rect class="box" x="1180" y="1075" width="560" height="80" rx="40" style="stroke-width:4px"/>
+  <text class="t" x="1220" y="1108">SHOW KEYPOINTS button</text>
+  <text class="desc" x="1220" y="1136">opens the video in a modal</text>
+
+  <text class="where" x="1180" y="1190">visualize_pose.py</text>
+
+  <!-- ============================ 5 · progress ============================ -->
+  <text class="h" x="60" y="1340">5 · The progress bar on the page</text>
+  <text class="small" x="60" y="1370">each step sends a fixed, hand-set share with its log line (emit(text, progress)); an example with precomputed keypoints jumps from 2 % to 90 %</text>
+
+  <!-- 0..100 % mapped to x = 60 + 16.8 * p -->
+  <rect class="box" x="60" y="1410" width="84" height="60"/>
+  <rect class="box" x="144" y="1410" width="16.8" height="60"/>
+  <rect class="box" x="160.8" y="1410" width="235.2" height="60"/>
+  <rect class="box" x="396" y="1410" width="840" height="60"/>
+  <rect class="box" x="1236" y="1410" width="84" height="60"/>
+  <rect class="box" x="1320" y="1410" width="285.6" height="60"/>
+  <rect class="box" x="1605.6" y="1410" width="50.4" height="60"/>
+  <rect class="box" x="1656" y="1410" width="84" height="60"/>
+
+  <text class="seg" x="102" y="1447" text-anchor="middle">0</text>
+  <text class="seg" x="278" y="1447" text-anchor="middle">1b YOLO</text>
+  <text class="seg" x="816" y="1447" text-anchor="middle">1c MediaPipe</text>
+  <text class="seg" x="1278" y="1447" text-anchor="middle">1d</text>
+  <text class="seg" x="1463" y="1447" text-anchor="middle">1e keypoint video</text>
+  <text class="seg" x="1631" y="1447" text-anchor="middle">2</text>
+  <text class="seg" x="1698" y="1447" text-anchor="middle">3</text>
+  <text class="seg" x="152" y="1400" text-anchor="middle">1a</text>
+
+  <g class="where">
+    <text x="60" y="1496" text-anchor="middle">0 %</text>
+    <text x="144" y="1496" text-anchor="middle">5</text>
+    <text x="396" y="1496" text-anchor="middle">20</text>
+    <text x="1236" y="1496" text-anchor="middle">70</text>
+    <text x="1320" y="1496" text-anchor="middle">75</text>
+    <text x="1605" y="1496" text-anchor="middle">92</text>
+    <text x="1740" y="1496" text-anchor="middle">100 %</text>
+  </g>
+  <text class="small" x="60" y="1540">0 = loading the models (only slow on the first run) · 2 = tensors · 3 = Uni-Sign + mT5 · at 100 % the text is shown</text>
+
+  <!-- ============================ Legend ============================ -->
+  <rect class="box" x="60" y="1650" width="1680" height="70"/>
+  <rect class="box" x="90" y="1670" width="56" height="30"/>
+  <text class="desc" x="160" y="1692">step</text>
+  <rect class="box" x="310" y="1670" width="56" height="30" rx="15" style="stroke-width:4px"/>
+  <text class="desc" x="380" y="1692">what you see on the page</text>
+  <rect class="det" x="680" y="1670" width="56" height="30"/>
+  <text class="desc" x="750" y="1692">shortcut</text>
+  <path class="edge" d="M900,1685 H970"/>
+  <text class="desc" x="984" y="1692">data flow</text>
+  <text class="where" x="1180" y="1692">grey mono = file · where it runs</text>
+</svg>

@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1800" viewBox="0 0 1800 1800">
+  <!-- slt-demo: what handle_cpu_gpu.py does. -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+    <style>
+      .box   { fill: #fff; stroke: #000; stroke-width: 2; }
+      .det   { fill: #fff; stroke: #000; stroke-width: 1.5; stroke-dasharray: 10 6; }
+      .edge  { fill: none; stroke: #000; stroke-width: 2.5; marker-end: url(#arrow); }
+      .line  { fill: none; stroke: #000; stroke-width: 2.5; }
+      .grid  { fill: none; stroke: #000; stroke-width: 1; }
+      .title { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 46px; font-weight: bold; }
+      .h     { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 28px; font-weight: bold; }
+      .t     { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 22px; font-weight: bold; }
+      .desc  { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 20px; }
+      .b     { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 20px; font-weight: bold; }
+      .note  { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 21px; fill: #444; }
+      .small { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 17px; font-style: italic; fill: #444; }
+      .yn    { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 19px; font-weight: bold; font-style: italic; }
+      .code  { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 19px; }
+      .cb    { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 20px; font-weight: bold; }
+      .fn    { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 24px; font-weight: bold; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1800" fill="#fff"/>
+
+  <!-- Title -->
+  <text class="title" x="900" y="88" text-anchor="middle">handle_cpu_gpu.py</text>
+  <text class="note" x="900" y="130" text-anchor="middle">Decides where the models run and in what precision; works with and without Hugging Face ZeroGPU</text>
+
+  <!-- ============================ 1 · spaces shim ============================ -->
+  <text class="h" x="60" y="200">1 · On import: the ZeroGPU shim, before torch is imported</text>
+
+  <path class="box" d="M300,275 L520,345 L300,415 L80,345 Z"/>
+  <text class="code" x="300" y="340" text-anchor="middle" font-weight="bold">import spaces</text>
+  <text class="desc" x="300" y="368" text-anchor="middle">works?</text>
+  <path class="line" d="M520,345 H560 V290"/>
+  <path class="line" d="M560,345 V400"/>
+  <path class="edge" d="M560,290 H600"/>
+  <path class="edge" d="M560,400 H600"/>
+  <text class="yn" x="568" y="278">yes</text>
+  <text class="yn" x="568" y="430">no</text>
+
+  <rect class="box" x="600" y="250" width="1140" height="80"/>
+  <text class="b" x="620" y="284">Hugging Face ZeroGPU Space: the real package</text>
+  <text class="desc" x="620" y="312"><tspan class="code">@spaces.GPU(duration=60)</tspan> on <tspan class="code">backend.run_translation</tspan> borrows a GPU for that call only</text>
+
+  <rect class="box" x="600" y="360" width="1140" height="80"/>
+  <text class="b" x="620" y="394">anywhere else: a stand-in class</text>
+  <text class="desc" x="620" y="422"><tspan class="code">@spaces.GPU</tspan> returns the function unchanged; the model simply runs on DEVICE</text>
+
+  <text class="small" x="60" y="480">Then torch is imported. backend.py imports this module before anything that loads torch, because ZeroGPU needs spaces first.</text>
+
+  <!-- ============================ 2 · select_device ============================ -->
+  <text class="h" x="60" y="560">2 · select_device() → DEVICE, DTYPE</text>
+
+  <rect class="box" x="60" y="590" width="500" height="190"/>
+  <text class="t" x="80" y="626">Environment (.env or shell)</text>
+  <text class="code" x="80" y="666"><tspan font-weight="bold">SLT_DEVICE</tspan> = auto | cuda | cpu</text>
+  <text class="code" x="80" y="700"><tspan font-weight="bold">SLT_DTYPE</tspan>  = auto | bf16 | float32</text>
+  <text class="small" x="80" y="738">both default to auto</text>
+  <text class="small" x="80" y="762">any other value → ValueError</text>
+
+  <path class="edge" d="M560,685 H620"/>
+
+  <rect class="box" x="620" y="590" width="1120" height="300"/>
+  <path class="line" d="M620,640 H1740"/>
+  <path class="grid" d="M880,590 V890 M1100,590 V890 M1380,590 V890"/>
+  <path class="grid" d="M620,690 H1740 M620,740 H1740 M620,790 H1740 M620,840 H1740"/>
+  <text class="t" x="640" y="624">SLT_DEVICE</text>
+  <text class="t" x="900" y="624">GPU found</text>
+  <text class="t" x="1120" y="624">DEVICE</text>
+  <text class="t" x="1400" y="624">DTYPE (SLT_DTYPE=auto)</text>
+
+  <text class="code" x="640" y="672">auto</text><text class="desc" x="900" y="672">yes</text><text class="cb" x="1120" y="672">cuda</text><text class="cb" x="1400" y="672">bfloat16</text>
+  <text class="code" x="640" y="722">auto</text><text class="desc" x="900" y="722">no</text><text class="cb" x="1120" y="722">cpu</text><text class="cb" x="1400" y="722">float32</text>
+  <text class="code" x="640" y="772">cuda</text><text class="desc" x="900" y="772">yes</text><text class="cb" x="1120" y="772">cuda</text><text class="cb" x="1400" y="772">bfloat16</text>
+  <text class="code" x="640" y="822">cuda</text><text class="desc" x="900" y="822">no</text><text class="b" x="1120" y="822">RuntimeError</text><text class="desc" x="1400" y="822">–</text>
+  <text class="code" x="640" y="872">cpu</text><text class="desc" x="900" y="872">any</text><text class="cb" x="1120" y="872">cpu</text><text class="cb" x="1400" y="872">float32</text>
+
+  <text class="small" x="620" y="920">GPU found = torch.cuda.is_available() · SLT_DTYPE=bf16 or float32 replaces the DTYPE column · bf16 is the training precision</text>
+
+  <!-- ============================ 3 · constants ============================ -->
+  <text class="h" x="60" y="1000">3 · The three constants and who uses them</text>
+
+  <rect class="box" x="60" y="1030" width="540" height="190"/>
+  <text class="fn" x="80" y="1068">DEVICE</text>
+  <text class="code" x="80" y="1100">torch.device: cuda or cpu</text>
+  <text class="desc" x="80" y="1140">backend: the Uni-Sign model is moved</text>
+  <text class="desc" x="80" y="1166">there, run_translation moves the</text>
+  <text class="desc" x="80" y="1192">input tensors there too</text>
+
+  <rect class="box" x="630" y="1030" width="540" height="190"/>
+  <text class="fn" x="650" y="1068">DTYPE</text>
+  <text class="code" x="650" y="1100">torch.bfloat16 or torch.float32</text>
+  <text class="desc" x="650" y="1140">backend: precision of the Uni-Sign</text>
+  <text class="desc" x="650" y="1166">weights and of its float inputs</text>
+
+  <rect class="box" x="1200" y="1030" width="540" height="190"/>
+  <text class="fn" x="1220" y="1068">POSE_DEVICE</text>
+  <text class="code" x="1220" y="1100">"cpu" on ZeroGPU, else DEVICE.type</text>
+  <text class="desc" x="1220" y="1140">YOLO in predict_pose. It runs outside</text>
+  <text class="desc" x="1220" y="1166">@spaces.GPU, where ZeroGPU has no</text>
+  <text class="desc" x="1220" y="1192">CUDA (env var SPACES_ZERO_GPU set)</text>
+
+  <!-- scenarios -->
+  <text class="t" x="60" y="1290">Typical setups (default auto settings)</text>
+  <rect class="box" x="60" y="1310" width="1680" height="230"/>
+  <path class="line" d="M60,1360 H1740"/>
+  <path class="grid" d="M520,1310 V1540 M900,1310 V1540 M1160,1310 V1540"/>
+  <path class="grid" d="M60,1420 H1740 M60,1480 H1740"/>
+  <text class="t" x="80" y="1344">where the demo runs</text>
+  <text class="t" x="540" y="1344">Uni-Sign model</text>
+  <text class="t" x="920" y="1344">YOLO</text>
+  <text class="t" x="1180" y="1344">@spaces.GPU</text>
+
+  <text class="b" x="80" y="1398">local, no GPU</text>
+  <text class="code" x="540" y="1398">cpu, float32</text>
+  <text class="code" x="920" y="1398">cpu</text>
+  <text class="desc" x="1180" y="1398">does nothing</text>
+
+  <text class="b" x="80" y="1458">local with an NVIDIA GPU</text>
+  <text class="code" x="540" y="1458">cuda, bfloat16</text>
+  <text class="code" x="920" y="1458">cuda</text>
+  <text class="desc" x="1180" y="1458">does nothing</text>
+
+  <text class="b" x="80" y="1518">Hugging Face ZeroGPU Space</text>
+  <text class="code" x="540" y="1518">cuda, bfloat16</text>
+  <text class="code" x="920" y="1518">cpu</text>
+  <text class="desc" x="1180" y="1518">lends a GPU to run_translation (60 s)</text>
+
+  <!-- ============================ Legend ============================ -->
+  <rect class="box" x="60" y="1650" width="1680" height="70"/>
+  <rect class="box" x="90" y="1670" width="56" height="30"/>
+  <text class="desc" x="160" y="1692">step / value</text>
+  <path class="box" d="M330,1670 L364,1685 L330,1700 L296,1685 Z"/>
+  <text class="desc" x="380" y="1692">decision</text>
+  <path class="edge" d="M540,1685 H610"/>
+  <text class="desc" x="624" y="1692">flow</text>
+  <text class="cb" x="780" y="1692">bold</text>
+  <text class="desc" x="850" y="1692">= result of the choice</text>
+</svg>

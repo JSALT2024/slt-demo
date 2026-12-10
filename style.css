@@ -1,970 +1,806 @@
 /* ==============================================================================
-   1. DESIGN TOKENS (CSS VARIABLES)
+   Sign Language Translation demo
+   1. Palette          2. Theme tokens     3. Page              4. Cards & headings
+   5. Buttons          6. Header           7. Upload & video    8. Examples
+   9. Translation      10. Information     11. Modal windows    12. Small screens
+
+   Theming: the page is dark by default. Gradio picks the theme (?__theme=light|dark,
+   otherwise the system setting) and sets .dark on <body> in dark mode; without it the
+   page switches to light. Every light-dark(light, dark) value follows color-scheme.
    ============================================================================== */
+
+
+/* ---------- 1. Palette: every raw colour, defined once ---------- */
 :root {
-    --bg-page: #221f1f;
-    --bg-card: #2d2929;
-    --bg-surface: #1e1b1b;
-    --bg-surface-hover: #242020;
-    --bg-button: #383333;
-    --bg-button-hover: #443e3e;
-    
-    --gold: #dba70e;
-    --gold-hover: #e8b625;
-    --gold-border: rgba(219, 167, 14, 0.4);
-    --gold-border-subtle: rgba(219, 167, 14, 0.25);
-    --gold-glow: rgba(219, 167, 14, 0.3);
-    
-    --text-primary: #ffffff;
-    --text-body: #f5f5f5;
-    --text-muted: #cfc8c8;
+    --white: #ffffff;
+    --black: #000000;
+
+    --gold-300: #ffe066;
+    --gold-400: #e8b625;
+    --gold-500: #dba70e;         /* accent, dark theme */
+    --gold-600: #b8860b;         /* accent, light theme */
+    --gold-700: #996e05;
+
+    --amber-50: #fffbeb;
+    --amber-100: #fef3c7;
+
+    --red-50: #fef2f2;
+    --red-300: #fca5a5;
+    --red-400: #ff6b6b;
+    --red-600: #dc2626;
+
+    /* Light theme neutrals */
+    --slate-50: #f8fafc;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-500: #64748b;
+    --slate-900: #0f172a;
+
+    /* Dark theme neutrals */
+    --warm-300: #cfc8c8;
+    --warm-400: #8a8276;
+    --warm-750: #383333;
+    --warm-800: #2d2929;
+    --warm-875: #221f1f;
 }
 
-/* ==============================================================================
-   2. GLOBAL LAYOUT & BASE STYLES
-   ============================================================================== */
+
+/* ---------- 2. Theme tokens: light-dark(light, dark) ---------- */
+:root {
+    color-scheme: dark;
+
+    --bg-page: light-dark(var(--slate-50), var(--warm-875));
+    --bg-card: light-dark(var(--white), var(--warm-800));
+    --bg-raised: light-dark(var(--white), var(--warm-750));
+    --bg-raised-hover: light-dark(var(--amber-100), color-mix(in srgb, var(--warm-750), var(--white) 6%));
+
+    --text: light-dark(var(--slate-900), var(--white));
+    --text-muted: light-dark(var(--slate-500), var(--warm-400));
+
+    --gold: light-dark(var(--gold-600), var(--gold-500));
+    --gold-hover: light-dark(var(--gold-700), var(--gold-400));
+    --gold-border: color-mix(in srgb, var(--gold) 40%, transparent);
+    --gold-border-subtle: color-mix(in srgb, var(--gold) 25%, transparent);
+    --gold-glow: color-mix(in srgb, var(--gold) 30%, transparent);
+
+    --border-width: 1.5px;
+    --radius: 8px;
+    --radius-card: 10px;
+
+    --shadow-button: 0 2px 8px light-dark(color-mix(in srgb, var(--gold-600) 15%, transparent), color-mix(in srgb, var(--black) 35%, transparent));
+    --shadow-card: 0 4px 16px light-dark(color-mix(in srgb, var(--gold-600) 20%, transparent), color-mix(in srgb, var(--black) 45%, transparent));
+    --shadow-glow: 0 4px 14px var(--gold-glow);
+}
+
+/* Light mode = Gradio has not set .dark; :has() lets <html> (page background, scrollbar) follow it too */
+:root:has(body:not(.dark)) {
+    color-scheme: light;
+}
+
+
+/* ---------- 3. Page ---------- */
 html {
-    background-color: var(--bg-page) !important;
-    color: var(--text-body) !important;
-    min-height: 100vh !important;
-    overflow-y: scroll !important; /* Always displays the vertical scrollbar on the right */
+    overflow-y: scroll;
     scrollbar-gutter: stable;
-    scrollbar-width: thin !important;
-    scrollbar-color: #554e4e #1a1717 !important;
+    scrollbar-width: thin;
+    scrollbar-color: light-dark(var(--slate-300), var(--warm-750)) var(--bg-page);
+}
+
+html,
+body,
+gradio-app {
+    min-height: 100vh;
+    background-color: var(--bg-page) !important;
+    color: var(--text);
 }
 
 body {
-    background-color: var(--bg-page) !important;
-    color: var(--text-body) !important;
-    min-height: 100vh !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow-x: hidden !important;
+    overflow-x: hidden;
 }
 
-gradio-app {
-    background-color: var(--bg-page) !important;
-    color: var(--text-body) !important;
-    min-height: 100vh !important;
+/* Gradio's own text colours follow the theme */
+.gradio-container {
+    --body-text-color: var(--text);
+    --body-text-color-subdued: var(--text-muted);
 }
 
-/* Custom Visible Scrollbar for Webkit/Blink (Chrome, Edge, Safari, Opera, Brave) */
 ::-webkit-scrollbar {
-    width: 12px !important;
-    height: 12px !important;
+    width: 12px;
+    height: 12px;
 }
 
 ::-webkit-scrollbar-track {
-    background: #1a1717 !important;
-    border-left: 1px solid rgba(219, 167, 14, 0.25) !important;
+    background: var(--bg-page);
+    border-left: 1px solid var(--gold-border-subtle);
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #443e3e !important;
-    border-radius: 6px !important;
-    border: 2px solid #1a1717 !important;
+    background: light-dark(var(--slate-300), var(--warm-750));
+    border: 2px solid var(--bg-page);
+    border-radius: 6px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--gold) !important;
+    background: var(--gold);
 }
 
 #main-layout {
-    max-width: 820px !important;
-    margin: 12px auto 24px auto !important;
-    gap: 12px !important;
+    max-width: 820px;
+    margin: 12px auto 24px;
+    gap: 12px;
 }
 
-h1 {
-    text-align: center;
-    color: var(--gold) !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.5px;
-    font-size: clamp(22px, 3vh, 30px) !important;
-    margin: 6px 0 2px 0 !important;
-    white-space: nowrap !important;
-}
 
-h2 {
-    text-align: center;
-    color: var(--text-body) !important;
-    font-weight: 400 !important;
-    font-size: 13.5px !important;
-    opacity: 0.85;
-    margin: 0 !important;
-}
-
-/* ==============================================================================
-   3. MODULAR UI CARDS & HEADER CONTROLS
-   ============================================================================== */
+/* ---------- 4. Cards & headings ---------- */
 .ui-card {
-    background-color: var(--bg-card) !important;
-    border: 1px solid var(--gold-border) !important;
-    border-radius: 10px !important;
-    padding: 16px 20px !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45) !important;
+    background-color: var(--bg-card);
+    border: var(--border-width) solid var(--gold-border);
+    border-radius: var(--radius-card);
+    padding: 16px 20px;
+    box-shadow: var(--shadow-card);
 }
 
-h3, .card-title {
-    color: var(--gold) !important;
-    font-size: 16px !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.8px !important;
-    margin: 0 !important;
+.card-title {
+    margin: 0;
+    color: var(--gold);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
 }
 
-.card-header-row {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    width: 100% !important;
-    margin-bottom: 12px !important;
+
+/* ---------- 5. Buttons ----------
+   Gradio's button rules read their colours and sizes from --button-* variables,
+   so each button class only sets those variables (no specificity fights). */
+.btn-primary,
+.btn-secondary,
+.btn-icon {
+    --button-border-width: var(--border-width);
+    --button-transform-hover: translateY(-1px);
+    --button-large-radius: var(--radius);
+    --button-large-padding: 0 16px;
+    --button-large-text-weight: 700;
+    --button-large-text-size: 13.5px;
+    height: 40px;
+    white-space: nowrap;
+    cursor: pointer;
 }
 
-.record-btn-col {
-    flex: 0 0 auto !important;
-    width: auto !important;
-    min-width: 0 !important;
-    margin: 0 0 0 auto !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
+/* Gold call-to-action: Translate, Trim, Save & Use, Close */
+.btn-primary {
+    --button-primary-background-fill: linear-gradient(135deg, var(--gold-500), var(--gold-600));
+    --button-primary-background-fill-hover: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+    --button-primary-text-color: light-dark(var(--white), var(--warm-875));
+    --button-primary-text-color-hover: light-dark(var(--white), var(--warm-875));
+    --button-primary-border-color: transparent;
+    --button-primary-border-color-hover: transparent;
+    --button-primary-shadow: 0 3px 12px var(--gold-glow);
+    --button-primary-shadow-hover: 0 5px 18px color-mix(in srgb, var(--gold) 50%, transparent);
+    --button-large-text-weight: 800;
+    --button-large-text-size: 18px;
+    --button-border-width: 0;
+    height: 48px;
+    margin: 6px 0;
+    letter-spacing: 0.5px;
 }
 
-.record-yourself-btn {
-    background: var(--bg-button) !important;
-    border: 1px solid var(--gold-border) !important;
-    color: var(--text-body) !important;
-    font-size: 12.5px !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.6px !important;
-    border-radius: 6px !important;
-    height: 32px !important;
-    padding: 0 14px !important;
-    white-space: nowrap !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: auto !important;
-    cursor: pointer !important;
-    transition: all 0.2s ease !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+/* Outlined button on a raised surface */
+.btn-secondary {
+    --button-secondary-background-fill: var(--bg-raised);
+    --button-secondary-background-fill-hover: var(--bg-raised-hover);
+    --button-secondary-text-color: var(--text);
+    --button-secondary-text-color-hover: var(--text);
+    --button-secondary-border-color: var(--gold-border);
+    --button-secondary-border-color-hover: var(--gold);
+    --button-secondary-shadow: var(--shadow-button);
+    --button-secondary-shadow-hover: var(--shadow-glow);
 }
 
-.record-yourself-btn:hover {
-    background: var(--bg-button-hover) !important;
-    border-color: var(--gold) !important;
-    color: var(--text-primary) !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 12px var(--gold-glow) !important;
+.btn-gold {
+    --button-secondary-text-color: var(--gold);
+    --button-secondary-text-color-hover: var(--gold-hover);
+    --button-secondary-border-color: var(--gold);
+    --button-secondary-border-color-hover: var(--gold-hover);
 }
 
-/* ==============================================================================
-   4. PRIMARY ACTION BUTTONS
-   ============================================================================== */
-.translate-btn, .modal-done-btn, button.primary {
-    background: linear-gradient(135deg, var(--gold) 0%, #be9007 100%) !important;
-    color: #221f1f !important;
-    font-weight: 800 !important;
-    font-size: 18px !important;
-    letter-spacing: 0.5px !important;
+/* Remove: turns red on hover in the light theme */
+.btn-danger {
+    --button-secondary-background-fill: var(--bg-card);
+    --button-secondary-background-fill-hover: light-dark(var(--red-50), color-mix(in srgb, var(--gold) 18%, transparent));
+    --button-secondary-text-color: light-dark(var(--slate-500), var(--gold));
+    --button-secondary-text-color-hover: light-dark(var(--red-600), var(--text));
+    --button-secondary-border-color: light-dark(var(--slate-300), var(--gold-border));
+    --button-secondary-border-color-hover: light-dark(var(--red-300), var(--gold));
+}
+
+.btn-small {
+    --button-large-padding: 0 14px;
+    --button-large-text-size: 12.5px;
+    height: 32px;
+    letter-spacing: 0.6px;
+}
+
+.btn-large {
+    --button-large-text-weight: 800;
+    --button-large-text-size: 18px;
+    --button-secondary-background-fill: linear-gradient(135deg, var(--bg-raised), light-dark(var(--amber-50), var(--warm-800)));
+    --button-secondary-background-fill-hover: var(--gold);
+    --button-secondary-text-color-hover: light-dark(var(--white), var(--warm-875));
+    width: 100%;
+    height: 48px;
+    margin-top: 14px;
+    letter-spacing: 0.5px;
+}
+
+/* ✕ close button in modal headers */
+.btn-icon {
+    --button-small-radius: 6px;
+    --button-small-padding: 0;
+    --button-small-text-size: 24px;
+    --button-small-text-weight: 700;
+    --button-border-width: 0;
+    --button-transform-hover: scale(1.1);
+    --button-secondary-background-fill: transparent;
+    --button-secondary-background-fill-hover: var(--gold-border-subtle);
+    --button-secondary-text-color: var(--gold);
+    --button-secondary-text-color-hover: var(--text);
+    --button-secondary-shadow: none;
+    --button-secondary-shadow-hover: none;
+    width: 36px;
+    height: 36px;
+}
+
+
+/* ---------- 6. Header: logos and title ---------- */
+.app-header-html,
+.app-header-html .html-container {
+    padding: 0 !important;
     border: none !important;
-    border-radius: 8px !important;
-    height: 48px !important;
-    width: 100% !important;
-    box-shadow: 0 3px 12px var(--gold-glow) !important;
-    transition: all 0.2s ease !important;
-    margin: 6px 0 !important;
-    cursor: pointer !important;
+    background: transparent !important;
 }
 
-.translate-btn:hover, .modal-done-btn:hover, button.primary:hover {
-    background: linear-gradient(135deg, var(--gold-hover) 0%, var(--gold) 100%) !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 5px 18px rgba(219, 167, 14, 0.45) !important;
+.app-header-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 6px 0 4px;
 }
 
-/* ==============================================================================
-   5. EXAMPLES SECTION
-   ============================================================================== */
-.examples-row {
-    margin-top: 0;
+/* The title column is a size container so the title can scale to its width */
+.header-titles {
+    container-type: inline-size;
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
 }
 
+/* One line at any width: the title is ~15.5× its font size wide, so 6.2cqi fills the column */
+.app-title {
+    margin: 6px 0 2px;
+    color: var(--gold);
+    font-size: clamp(14px, 6.2cqi, 30px);
+    white-space: nowrap;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+}
+
+.app-subtitle {
+    margin: 0;
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 400;
+    opacity: 0.85;
+}
+
+.header-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 180px;
+    height: 80px;
+    overflow: hidden;
+    background-color: light-dark(var(--white), var(--warm-875));
+    border: var(--border-width) solid light-dark(var(--gold-border), var(--gold));
+    border-radius: 9px;
+    box-shadow: var(--shadow-card);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.header-badge:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold-hover);
+    box-shadow: var(--shadow-glow);
+}
+
+.header-badge a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    line-height: 0;
+}
+
+.header-badge-img {
+    max-width: 180px;
+    max-height: 80px;
+    padding: 15px;
+    object-fit: contain;
+}
+
+/* Every logo has a light and a dark variant (logo/<name>_light.png, logo/<name>_dark.png); show the one matching the theme */
+body:not(.dark) .logo-dark,
+body.dark .logo-light {
+    display: none;
+}
+
+
+/* ---------- 7. Upload area and selected video ---------- */
+.record-btn-col {
+    flex: 0 0 auto;
+    min-width: 0 !important;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.compact-dropzone {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    min-height: 155px;
+    padding: 20px 24px !important;
+    background-color: var(--bg-page) !important;
+    border: 2px dashed var(--gold-border) !important;
+    border-radius: var(--radius-card) !important;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.compact-dropzone .upload-container {
+    min-height: 130px;
+    padding: 12px 18px !important;
+}
+
+.compact-dropzone button {
+    padding: 10px 22px;
+    font-weight: 700;
+}
+
+.compact-dropzone:hover {
+    border-color: var(--gold) !important;
+    background-color: light-dark(var(--slate-200), var(--bg-page)) !important;
+}
+
+.video-info-row {
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 12px;
+    min-height: 58px;
+    padding: 10px 16px;
+    background: var(--bg-page) !important;
+    border: var(--border-width) solid var(--gold-border);
+    border-radius: var(--radius-card);
+}
+
+.video-info-row .btn-secondary {
+    flex: 0 0 auto;
+    width: auto !important;
+}
+
+.video-name-col {
+    flex: 1 1 auto;
+    min-width: 0 !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+.video-name-badge {
+    overflow: hidden;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* ---------- 8. Examples ---------- */
 .examples-row-second {
-    margin-top: 14px !important;
-}
-
-.examples-row,
-.examples-row *,
-.examples-row video,
-.examples-row .wrap,
-.examples-row .mirror-wrap,
-.examples-row .mirror {
-    transform: none !important;
+    margin-top: 14px;
 }
 
 .examples-row > div {
     min-width: 0 !important;
-    gap: 6px !important;
+    gap: 6px;
+}
+
+.examples-row .html-container {
+    padding: 0 !important;
 }
 
 .example-title {
-    color: var(--gold) !important;
-    font-size: 18px !important;
-    font-weight: 700 !important;
-    text-align: center !important;
-    margin: 0 0 0 0 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 1px !important;
-    text-shadow: 0 0 2px var(--gold) !important;
+    color: var(--gold);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-align: center;
+    text-transform: uppercase;
 }
 
-.examples-row .gradio-html,
-.examples-row .html-container {
-    min-height: auto !important;
-    padding: 0 !important;
-    margin: 0 !important;
-}
 
-.example-btn {
-    background: var(--bg-button) !important;
-    color: var(--text-body) !important;
-    border: 1px solid rgba(219, 167, 14, 0.35) !important;
-    border-radius: 6px !important;
-    font-weight: 600 !important;
-    font-size: 13px !important;
-    margin-top: 8px !important;
-    padding: 7px 10px !important;
-    width: 100% !important;
-    transition: all 0.2s ease !important;
-    cursor: pointer !important;
-}
-
-.example-btn:hover {
-    background: var(--gold) !important;
-    color: #221f1f !important;
-    border-color: var(--gold) !important;
-    transform: translateY(-1px) !important;
-}
-
-/* ==============================================================================
-   6. TRANSLATION GRADIO OVERRIDES
-   ============================================================================== */
-#translation-card .block,
-#translation-card .gradio-html,
-#translation-card .html-container,
-#translation-display {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    width: 100% !important;
-}
-
+/* ---------- 9. Translation result ---------- */
+/* Hide Gradio's own loading overlay; the result box shows its own progress */
 #translation-card .wrap,
-#translation-card [data-testid="loading-status"],
 #translation-card .eta-bar,
 #translation-card .progress-level {
     display: none !important;
 }
 
-/* Dedicated Gray Container for Translation */
+#translation-display {
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+}
+
 .translation-content-box {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    min-height: 90px !important;
-    padding: 16px 20px !important;
-    background: radial-gradient(circle at center, #353030 0%, #242020 100%) !important;
-    border-radius: 8px !important;
-    border: 1px solid var(--gold-border-subtle) !important;
-    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.4) !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 90px;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, light-dark(var(--amber-50), var(--warm-750)), light-dark(var(--amber-100), var(--warm-875)));
+    border: var(--border-width) solid var(--gold-border-subtle);
+    border-radius: var(--radius);
+    box-shadow: inset 0 1px 4px light-dark(color-mix(in srgb, var(--gold-600) 15%, transparent), color-mix(in srgb, var(--black) 40%, transparent));
 }
 
-/* Clean White Centered Translation Text */
 .translation-text {
-    color: var(--text-primary) !important;
-    font-size: clamp(24px, 3.5vh, 32px) !important;
-    font-weight: 800 !important;
-    letter-spacing: 1.5px !important;
-    text-transform: uppercase !important;
-    text-align: center !important;
-    line-height: 1.2 !important;
-    margin: 0 !important;
-    width: 100% !important;
+    width: 100%;
+    color: var(--text);
+    font-size: clamp(24px, 3.5vh, 32px);
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
 }
 
-/* Loading Spinner Container & Keyframes */
+.translation-notice,
+.translation-error,
+.queue-notice-text {
+    font-weight: 600;
+    text-align: center;
+}
+
+.translation-notice,
+.queue-notice-text {
+    color: var(--gold);
+}
+
+.translation-notice {
+    font-size: 15px;
+}
+
+.translation-error {
+    color: var(--red-400);
+    font-size: 14px;
+}
+
+.queue-notice-text {
+    margin-top: 14px;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+}
+
 .loading-container {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 8px 0 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0;
+}
+
+/* Spinners: gold arc on a faint ring */
+.pulse-spinner,
+.pulse-spinner-small {
+    flex-shrink: 0;
+    border-style: solid;
+    border-color: var(--gold-border-subtle);
+    border-top-color: var(--gold);
+    border-radius: 50%;
 }
 
 .pulse-spinner {
-    width: 32px !important;
-    height: 32px !important;
-    border: 3px solid rgba(219, 167, 14, 0.2) !important;
-    border-top: 3px solid var(--gold) !important;
-    border-right: 3px solid var(--text-primary) !important;
-    border-radius: 50% !important;
-    animation: spinRing 0.9s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite !important;
-    box-shadow: 0 0 12px var(--gold-glow) !important;
+    width: 32px;
+    height: 32px;
+    border-width: 3px;
+    border-right-color: var(--text);
+    box-shadow: 0 0 12px var(--gold-glow);
+    animation: spin 0.9s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
 }
 
-@keyframes spinRing {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+.pulse-spinner-small {
+    width: 16px;
+    height: 16px;
+    border-width: 2.5px;
+    animation: spin 0.8s linear infinite;
 }
 
-/* ==============================================================================
-   7. VIDEO UPLOAD DROPZONE & ACTIVE VIDEO ROW
-   ============================================================================== */
-.compact-dropzone {
-    background-color: var(--bg-surface) !important;
-    border: 2px dashed var(--gold-border) !important;
-    border-radius: 10px !important;
-    padding: 20px 24px !important;
-    min-height: 155px !important;
-    max-height: 50vh;
-    transition: all 0.2s ease !important;
-    overflow: hidden !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    position: relative !important;
+@keyframes spin {
+    to { transform: rotate(360deg); }
 }
 
-.compact-dropzone:hover {
-    border-color: var(--gold) !important;
-    background-color: var(--bg-surface-hover) !important;
+/* Live progress: step title, percentage, bar and the last log lines */
+.live-progress-box {
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 12px 16px;
 }
 
-/* Hide native file input element */
-.compact-dropzone input[type="file"],
-.compact-dropzone [data-testid="file-upload"],
-input[type="file"] {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    position: absolute !important;
-    pointer-events: none !important;
+.progress-badge-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 }
 
-.compact-dropzone .upload-container,
-.compact-dropzone > div:not([data-testid="file-upload"]) {
-    min-height: 130px !important;
-    padding: 12px 18px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 100% !important;
+.progress-step-title {
+    flex: 1 1 auto;
+    overflow: hidden;
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.compact-dropzone button {
-    padding: 10px 22px !important;
-    font-size: 14px !important;
-    font-weight: 700 !important;
+.progress-step-percent {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 800;
+    background: color-mix(in srgb, var(--gold) 20%, transparent);
+    border: 1px solid var(--gold-border);
+    border-radius: 10px;
 }
 
-/* Active Video Info Row (Video Name on Left, Action Buttons Aligned Right, strictly single line) */
-.video-info-row {
-    background: var(--bg-surface) !important;
-    border: 1.5px solid var(--gold-border) !important;
-    border-radius: 10px !important;
-    padding: 10px 16px !important;
-    min-height: 58px !important;
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 12px !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
+.custom-progress-bar-track {
+    height: 6px;
+    overflow: hidden;
+    background: light-dark(var(--slate-200), color-mix(in srgb, var(--black) 50%, transparent));
+    border: 1px solid var(--gold-border-subtle);
+    border-radius: 4px;
 }
 
-.video-info-row > .video-name-col,
-.video-info-row > .prose,
-.video-info-row > div:first-child {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    width: auto !important;
-    margin: 0 !important;
-    display: flex !important;
-    align-items: center !important;
+.custom-progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-600), var(--gold-500) 50%, var(--gold-300));
+    border-radius: 4px;
+    box-shadow: 0 0 8px color-mix(in srgb, var(--gold-500) 60%, transparent);
+    transition: width 0.2s ease-out;
 }
 
-.video-info-row > .video-name-col p,
-.video-info-row > .prose p {
-    margin: 0 !important;
-    padding: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    white-space: nowrap !important;
+.live-console-log {
+    max-height: 125px;
+    overflow-y: hidden;
+    padding: 8px 12px;
+    text-align: left;
+    background: var(--bg-page);
+    border: 1px solid var(--gold-border-subtle);
+    border-radius: 6px;
+    box-shadow: inset 0 2px 6px light-dark(color-mix(in srgb, var(--gold-600) 8%, transparent), color-mix(in srgb, var(--black) 60%, transparent));
 }
 
-.video-name-badge {
-    color: var(--text-body) !important;
-    font-size: 15px !important;
-    font-weight: 600 !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-    display: flex !important;
-    align-items: center !important;
+.console-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 11px;
 }
 
-/* Action buttons in Video Info Row */
-.video-info-row > button,
-.preview-modal-btn,
-.change-vid-btn {
-    border-radius: 8px !important;
-    height: 40px !important;
-    padding: 0 16px !important;
-    font-size: 13.5px !important;
-    font-weight: 700 !important;
-    cursor: pointer !important;
-    transition: all 0.2s ease !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    white-space: nowrap !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-    flex: 0 0 auto !important;
-    width: auto !important;
+.console-msg {
+    overflow: hidden;
+    color: light-dark(var(--slate-900), var(--warm-300));
+    text-overflow: ellipsis;
+    white-space: pre;
 }
 
-.preview-modal-btn {
-    background: #332f2f !important;
-    color: var(--text-body) !important;
-    border: 1px solid var(--gold) !important;
-    margin: 0 0 0 auto !important;
+.console-time {
+    flex-shrink: 0;
+    margin-left: 12px;
+    color: var(--text-muted);
+    font-size: 10px;
+    white-space: nowrap;
 }
 
-.preview-modal-btn:hover {
-    background: #3f3939 !important;
-    border-color: var(--gold-hover) !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 12px var(--gold-glow) !important;
-}
 
-.change-vid-btn {
-    background: #2a2525 !important;
-    border: 1px solid var(--gold-border) !important;
-    color: var(--gold) !important;
-    margin: 0 !important;
-}
-
-.change-vid-btn:hover {
-    background: rgba(219, 167, 14, 0.18) !important;
-    border-color: var(--gold) !important;
-    color: var(--text-primary) !important;
-    transform: translateY(-1px) !important;
-}
-
-/* ==============================================================================
-   8. INFORMATION CARD & ADVANCED DEMO LINK
-   ============================================================================== */
-.info-content {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 20px !important;
-}
-
-.info-text {
-    color: var(--text-muted) !important;
-    font-size: 12.5px !important;
-    line-height: 1.55 !important;
-    margin: 0 !important;
-    flex: 1 1 auto !important;
-}
-
+/* ---------- 10. Information card ---------- */
 .info-markdown {
-    color: var(--text-muted) !important;
-    font-size: 13.5px !important;
-    line-height: 1.65 !important;
-    margin-top: 6px !important;
-}
-
-.info-markdown h1 {
-    color: var(--gold) !important;
-    font-size: 18px !important;
-    font-weight: 700 !important;
-    text-align: left !important;
-    white-space: normal !important;
-    margin: 8px 0 10px 0 !important;
-    letter-spacing: 0.5px !important;
+    margin-top: 6px;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.7;
 }
 
 .info-markdown h2 {
-    color: var(--gold) !important;
-    font-size: 15px !important;
-    font-weight: 700 !important;
-    text-align: left !important;
-    opacity: 1 !important;
-    margin: 18px 0 8px 0 !important;
-    letter-spacing: 0.4px !important;
-    border-bottom: 1px solid rgba(219, 167, 14, 0.2) !important;
-    padding-bottom: 4px !important;
+    margin: 20px 0 10px;
+    padding-bottom: 5px;
+    color: var(--gold);
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    border-bottom: var(--border-width) solid var(--gold-border-subtle);
 }
 
 .info-markdown h3 {
-    color: #f0eae4 !important;
-    font-size: 14px !important;
-    font-weight: 600 !important;
-    text-align: left !important;
-    margin: 12px 0 4px 0 !important;
+    margin: 14px 0 6px;
+    color: var(--gold);
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
 }
 
 .info-markdown p {
-    color: var(--text-muted) !important;
-    font-size: 13.5px !important;
-    line-height: 1.65 !important;
-    margin: 0 0 10px 0 !important;
-}
-
-.info-markdown strong {
-    color: var(--text-primary) !important;
-    font-weight: 600 !important;
-}
-
-.info-markdown a {
-    color: var(--gold) !important;
-    text-decoration: underline !important;
-    text-underline-offset: 3px !important;
-    transition: color 0.15s ease !important;
-}
-
-.info-markdown a:hover {
-    color: var(--gold-hover) !important;
-    text-decoration: underline !important;
+    margin: 0 0 10px !important;
+    line-height: 1.7;
 }
 
 .info-markdown ul,
 .info-markdown ol {
-    margin: 6px 0 12px 22px !important;
-    padding-left: 0 !important;
-    color: var(--text-muted) !important;
+    margin: 6px 0 12px 22px;
 }
 
 .info-markdown li {
-    margin-bottom: 5px !important;
-    line-height: 1.55 !important;
-    color: var(--text-muted) !important;
+    margin-bottom: 6px !important;
+    line-height: 1.6;
+}
+
+.info-markdown a {
+    color: var(--gold);
+    font-weight: 600;
+    text-underline-offset: 3px;
+}
+
+.info-markdown a:hover {
+    color: var(--gold-hover);
 }
 
 .info-markdown blockquote {
-    border-left: 3px solid var(--gold) !important;
-    background: rgba(219, 167, 14, 0.08) !important;
-    padding: 10px 14px !important;
-    margin: 12px 0 !important;
-    border-radius: 0 6px 6px 0 !important;
-    color: #ded7d7 !important;
+    margin: 14px 0 !important;
+    padding: 10px 16px;
+    background: color-mix(in srgb, var(--gold) 12%, transparent);
+    border-left: 4px solid var(--gold);
+    border-radius: 0 var(--radius) var(--radius) 0;
 }
 
 .info-markdown blockquote p {
     margin: 0 !important;
-    color: #ded7d7 !important;
+    font-weight: 500;
 }
 
-.advanced-demo-link {
-    display: inline-flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-    background: rgba(219, 167, 14, 0.14) !important;
-    color: var(--gold) !important;
-    border: 1.5px solid var(--gold) !important;
-    border-radius: 10px !important;
-    padding: 10px 18px !important;
-    gap: 2px !important;
-    text-decoration: none !important;
-    white-space: nowrap !important;
-    transition: all 0.2s ease !important;
-    flex-shrink: 0 !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
-    cursor: pointer !important;
+.info-markdown code {
+    background: light-dark(var(--slate-200), var(--warm-750));
 }
 
-.advanced-demo-link:hover {
-    background: var(--gold) !important;
-    color: #221f1f !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 14px rgba(219, 167, 14, 0.35) !important;
-}
 
-.advanced-demo-link .adv-line {
-    display: block !important;
-    line-height: 1.25 !important;
-    text-transform: uppercase !important;
-}
-
-.advanced-demo-link .adv-line-1 {
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    letter-spacing: 1.2px !important;
-}
-
-.advanced-demo-link .adv-line-2 {
-    font-size: 11.5px !important;
-    font-weight: 700 !important;
-    letter-spacing: 1px !important;
-    opacity: 0.95 !important;
-}
-
-.advanced-demo-link .adv-line-3 {
-    font-size: 14px !important;
-    font-weight: 800 !important;
-    letter-spacing: 1.2px !important;
-    margin-top: 1px !important;
-}
-
-/* ==============================================================================
-   9. FULLSCREEN MODAL (WEBCAM RECORDING & TRIMMING)
-   ============================================================================== */
+/* ---------- 11. Modal windows (record, preview & trim, keypoints) ---------- */
 .modal-overlay {
     position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    background: rgba(0, 0, 0, 0.85) !important;
-    backdrop-filter: blur(10px) !important;
-    -webkit-backdrop-filter: blur(10px) !important;
-    z-index: 99999 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 20px !important;
-    box-sizing: border-box !important;
+    inset: 0;
+    z-index: 99999;
+    align-items: center;
+    padding: 30px 20px 25px;
+    overflow-y: auto;
+    background: light-dark(color-mix(in srgb, var(--slate-900) 50%, transparent), color-mix(in srgb, var(--black) 85%, transparent));
+    backdrop-filter: blur(10px);
 }
 
 .modal-dialog-card {
-    background-color: #262222 !important;
-    border: 1.5px solid var(--gold) !important;
-    border-radius: 16px !important;
-    max-width: 680px !important;
-    width: 95% !important;
-    max-height: 90vh !important;
-    overflow-y: auto !important;
-    padding: 20px 24px !important;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95) !important;
-    box-sizing: border-box !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 14px !important;
-    animation: modalScaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    flex: 0 0 auto !important;
+    gap: 14px;
+    width: 95%;
+    max-width: 680px;
+    max-height: 88vh;
+    margin: 15px 0 25px;
+    padding: 20px 24px;
+    overflow-y: auto;
+    background: light-dark(var(--white), var(--warm-875));
+    border: var(--border-width) solid var(--gold);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px light-dark(color-mix(in srgb, var(--gold-600) 35%, transparent), color-mix(in srgb, var(--black) 95%, transparent));
+    animation: modal-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes modalScaleIn {
-    0% {
-        opacity: 0;
-        transform: scale(0.92);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1);
-    }
+@keyframes modal-in {
+    from { opacity: 0; transform: scale(0.92); }
 }
 
 .modal-header-row {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    width: 100% !important;
-    border-bottom: 1px solid rgba(219, 167, 14, 0.3) !important;
-    padding-bottom: 10px !important;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--gold-border);
 }
 
 .modal-title {
-    color: #ffffff !important;
-    font-size: 18px !important;
-    font-weight: 700 !important;
-    margin: 0 !important;
+    margin: 0;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 700;
 }
 
 .modal-close-col {
     flex: 0 0 auto !important;
     min-width: 36px !important;
-    margin-left: auto !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-}
-
-.modal-close-icon {
-    background: transparent !important;
-    border: none !important;
-    color: var(--gold) !important;
-    font-size: 24px !important;
-    font-weight: bold !important;
-    cursor: pointer !important;
-    width: 36px !important;
-    height: 36px !important;
-    padding: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border-radius: 6px !important;
-    transition: all 0.2s ease !important;
-}
-
-.modal-close-icon:hover {
-    color: var(--text-primary) !important;
-    background-color: var(--gold-border-subtle) !important;
-    transform: scale(1.1) !important;
-}
-
-.modal-video-player {
-    width: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    margin: 0 !important;
-    border-radius: 8px !important;
+    align-items: flex-end;
 }
 
 .modal-video-player video {
-    max-height: 38vh !important;
-    width: 100% !important;
-    object-fit: contain !important;
-    border-radius: 8px !important;
-}
-
-/* Normal video playback: strictly no flip across all video players */
-video,
-.modal-video-player video {
-    transform: none !important;
-}
-
-/* Mirror ONLY the live webcam stream during recording */
-.modal-video-player [data-testid="webcam"] video,
-.modal-video-player .record video,
-.modal-video-player video:not([src]) {
-    transform: scaleX(-1) !important;
-}
-
-.modal-footer-col,
-.modal-footer-row {
-    width: 100% !important;
-    margin-top: 14px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 10px !important;
-    align-items: stretch !important;
-}
-
-.modal-footer-col button,
-.modal-footer-row button,
-.modal-done-btn {
-    width: 100% !important;
-    box-sizing: border-box !important;
-}
-
-/* Subtle discreet restart session button in bottom-right */
-.restart-row {
-    margin-top: 18px !important;
-    display: flex !important;
-    justify-content: flex-end !important;
-    width: 100% !important;
-}
-
-.restart-btn {
-    background: transparent !important;
-    color: #736b6b !important;
-    border: 1px solid #3d3737 !important;
-    border-radius: 6px !important;
-    font-size: 12px !important;
-    font-weight: 500 !important;
-    padding: 4px 12px !important;
-    height: 30px !important;
-    cursor: pointer !important;
-    transition: all 0.2s ease !important;
-    opacity: 0.75 !important;
-}
-
-.restart-btn:hover {
-    color: #ded7d7 !important;
-    border-color: #696262 !important;
-    background: rgba(255, 255, 255, 0.05) !important;
-    opacity: 1 !important;
-}
-
-/* ==============================================================================
-   10. SCROLLABLE HEADER WITH GOLD BADGES & RESPONSIVE DESIGN
-   ============================================================================== */
-.app-header-html,
-.app-header-html.block,
-.app-header-html .html-container {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    width: 100% !important;
-    min-height: auto !important;
-}
-
-.app-header-container {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    margin: 6px 0 4px 0 !important;
-    gap: 16px !important;
-    box-sizing: border-box !important;
-}
-
-.header-titles {
-    flex: 1 1 auto !important;
-    text-align: center !important;
-    min-width: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-}
-
-.app-title {
-    text-align: center !important;
-    color: var(--gold) !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.5px !important;
-    font-size: clamp(19px, 2.4vw, 27px) !important;
-    margin: 0 0 3px 0 !important;
-    line-height: 1.2 !important;
-    white-space: normal !important;
-}
-
-.app-subtitle {
-    text-align: center !important;
-    color: var(--text-body) !important;
-    font-weight: 400 !important;
-    font-size: 13.5px !important;
-    opacity: 0.85 !important;
-    margin: 0 !important;
-    line-height: 1.3 !important;
-}
-
-/* Gold Box Badges Aligned to the Content Left & Right */
-.header-badge {
-    flex: 0 0 180px !important;
-    width: 180px !important;
-    max-width: 180px !important;
-    height: 80px !important;
-    max-height: 80px !important;
-    box-sizing: border-box !important;
-    background-color: var(--bg-page) !important;
-    border: 1.5px solid var(--gold) !important;
-    border-radius: 9px !important;
-    padding: 0px !important;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4), 0 0 8px rgba(212, 175, 55, 0.3) !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
-    overflow: hidden !important;
-}
-
-.header-badge:hover {
-    transform: translateY(-2px) !important;
-    border-color: var(--gold-hover) !important;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 14px var(--gold-glow) !important;
-}
-
-.header-badge a {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 100% !important;
-    height: 100% !important;
-    text-decoration: none !important;
-    line-height: 0 !important;
-}
-
-.header-badge-img {
-    max-height: 80px !important;
-    max-width: 180px !important;
-    width: auto !important;
-    height: auto !important;
-    display: block !important;
-    object-fit: contain !important;
-    margin: auto !important;
-    padding: 15px 15px !important;
-}
-
-@media (max-width: 650px) {
-    .app-header-container {
-        flex-wrap: wrap !important;
-        justify-content: center !important;
-        gap: 10px !important;
-    }
-    .header-titles {
-        order: 1 !important;
-        width: 100% !important;
-        margin-bottom: 4px !important;
-    }
-    .header-badge-left {
-        order: 2 !important;
-    }
-    .header-badge-right {
-        order: 3 !important;
-    }
-    .examples-row {
-        flex-direction: column !important;
-    }
-    .examples-row > div {
-        width: 100% !important;
-    }
-}
-
-/* ==============================================================================
-   11. SHOW KEYPOINTS BUTTON & MODAL
-   ============================================================================== */
-.show-keypoints-btn {
-    background: linear-gradient(135deg, #383333 0%, #2a2626 100%) !important;
-    border: 1.5px solid var(--gold) !important;
-    color: var(--gold) !important;
-    font-weight: 800 !important;
-    font-size: 18px !important;
-    letter-spacing: 0.5px !important;
-    border-radius: 8px !important;
-    height: 48px !important;
-    width: 100% !important;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4), 0 0 10px var(--gold-border-subtle) !important;
-    transition: all 0.2s ease !important;
-    margin: 14px 0 0 0 !important;
-    cursor: pointer !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-}
-
-.show-keypoints-btn:hover {
-    background: var(--gold) !important;
-    color: #1e1b1b !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 5px 18px var(--gold-glow) !important;
+    max-height: 38vh;
+    border-radius: var(--radius);
 }
 
 .keypoints-video-player video {
-    max-height: 52vh !important;
-    width: 100% !important;
-    object-fit: contain !important;
-    border-radius: 8px !important;
+    max-height: 52vh;
 }
 
+/* Video player controls sit on Gradio's dark control bar in both themes */
+[class*="controls"],
+[class*="controls"] * {
+    color: var(--white) !important;
+}
+
+.modal-footer-row {
+    gap: 10px;
+    margin-top: 14px;
+}
+
+/* Footer buttons form one pair: same height and text size whatever their variant */
+.modal-footer-row button {
+    --button-large-text-size: 14px;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 40px;
+    margin: 0;
+}
+
+
+
+/* ---------- 12. Small screens ---------- */
+/* Below 860px the two logo badges leave too little room, so the title gets its own row */
+@media (max-width: 860px) {
+    .app-header-container {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .header-titles {
+        order: -1;
+        flex-basis: 100%;
+    }
+}
+
+@media (max-width: 650px) {
+    .examples-row {
+        flex-direction: column;
+    }
+
+    .video-info-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .video-info-row .btn-secondary {
+        width: 100% !important;
+    }
+
+    .video-name-badge {
+        text-align: center;
+    }
+}

@@ -1,25 +1,30 @@
+# Origin: functions labelled '# Origin:' come from JSALT2024/slt-demo main; all others are slt-demo only.
+# See TECHNICAL.md, 'Code origin'.
 import os
 import time
-import tempfile
-import subprocess
 from copy import deepcopy
 from typing import List
 
 import cv2
 import mediapipe as mp
 import numpy as np
-from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 from scipy.optimize import linear_sum_assignment
 from ultralytics import YOLO
 
-
-def crop_frame(image: np.ndarray, bounding_box: tuple) -> np.ndarray:
-    """Crops a rectangular region from an image based on the provided bounding box."""
-    x, y, w, h = bounding_box
-    return image[y:y + h, x:x + w]
+from handle_logging import make_emitter
 
 
+# Commented out: the RGB image crops (face, hands, 512x512 frame) were inputs for the earlier visual model.
+# The pose-only Uni-Sign uses just the keypoints, so predict_pose no longer creates them. Marked "Unused RGB crop".
+# Origin: JSALT2024/slt-demo@e6210e4 predict_pose.py::crop_frame (modified: returns the slice directly)
+# def crop_frame(image: np.ndarray, bounding_box: tuple) -> np.ndarray:
+#     """Crops a rectangular region from an image based on the provided bounding box."""
+#     x, y, w, h = bounding_box
+#     return image[y:y + h, x:x + w]
+
+
+# Origin: JSALT2024/slt-demo@e6210e4 predict_pose.py::get_centered_box (unchanged)
 def get_centered_box(keypoints: np.ndarray, box_size: int, scale_factor: float = 1.2) -> tuple:
     """Calculates a square bounding box centered around keypoints with scaling padding."""
     center_x, center_y = np.mean(keypoints, axis=0, dtype=int)
@@ -40,6 +45,7 @@ def get_centered_box(keypoints: np.ndarray, box_size: int, scale_factor: float =
     return x, y, w, h
 
 
+# Origin: JSALT2024/slt-demo@e6210e4 predict_pose.py::adjust_bounding_box (unchanged)
 def adjust_bounding_box(bounding_box: tuple, image_shape: tuple) -> tuple:
     """Adjusts the bounding box coordinates to ensure they remain within image boundaries."""
     x, y, w, h = bounding_box
@@ -60,6 +66,7 @@ def adjust_bounding_box(bounding_box: tuple, image_shape: tuple) -> tuple:
     return x, y, w, h
 
 
+# Origin: JSALT2024/slt-demo@e6210e4 predict_pose.py::create_mediapipe_models (modified: num_poses constant inlined)
 def create_mediapipe_models(checkpoint_folder: str, min_confidence: float = 0.4) -> tuple:
     """Initializes the MediaPipe (Pose, Hands, Face) and YOLOv8 models."""
     BaseOptions = mp.tasks.BaseOptions
@@ -103,9 +110,11 @@ def create_mediapipe_models(checkpoint_folder: str, min_confidence: float = 0.4)
     return hand_detector, pose_detector, face_detector, yolo_model
 
 
-def yolo_predict(image: np.ndarray, model, min_conf: float = 0.5) -> tuple:
-    """Runs YOLOv8-pose on an image and filters predictions by confidence threshold."""
-    yolo_results = model(image, verbose=False)
+# Origin: JSALT2024/slt-demo@e6210e4 predict_pose.py::yolo_predict (modified: device argument)
+def yolo_predict(image: np.ndarray, model, min_conf: float = 0.5, device=None) -> tuple:
+    """Runs YOLOv8-pose on an image and filters predictions by confidence threshold.
+    device: 'cpu' / 'cuda'; None lets Ultralytics pick (GPU if available)."""
+    yolo_results = model(image, verbose=False, device=device)
 
     bboxes = yolo_results[0].boxes.xyxy
     keypoints = yolo_results[0].keypoints.xy
@@ -127,8 +136,12 @@ def yolo_predict(image: np.ndarray, model, min_conf: float = 0.5) -> tuple:
     return bboxes, keypoints, conf
 
 
+# Origin: JSALT2024/slt-demo@e6210e4 predict_pose.py::load_video_cv (modified: error when no frame can be read)
 def load_video_cv(path: str) -> tuple:
-    """Loads all frames from a video file path and converts them to RGB format."""
+    """
+    Loads all frames from a video file path and converts them to RGB format.
+    Every video reaching it is H.264 (uploads and webcam recordings are converted before, see handle_video.py).
+    """
     video = []
 
     cap = cv2.VideoCapture(path)
@@ -142,36 +155,13 @@ def load_video_cv(path: str) -> tuple:
             video.append(img)
     cap.release()
 
-    # Fallback to ffmpeg if OpenCV fails to read any frames or codec is unsupported
-    if len(video) == 0:
-        try:
-            import imageio_ffmpeg
-            ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
-            temp_out = os.path.join(tempfile.gettempdir(), f"fallback_{os.path.basename(path)}.mp4")
-            subprocess.run([ffmpeg_exe, "-y", "-i", path, "-c:v", "libx264", "-pix_fmt", "yuv420p", temp_out], capture_output=True)
-            if os.path.exists(temp_out):
-                cap = cv2.VideoCapture(temp_out)
-                fps = cap.get(cv2.CAP_PROP_FPS)
-                ret = True
-                while ret:
-                    ret, img = cap.read()
-                    if ret:
-                        img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-                        video.append(img)
-                cap.release()
-                try:
-                    os.remove(temp_out)
-                except Exception:
-                    pass
-        except Exception as err:
-            print(f"Warning: ffmpeg fallback decoding failed: {err}")
-
     if len(video) == 0:
         raise ValueError(f"Could not read any frames from video: {path}")
 
     return video, fps
 
 
+# Origin: JSALT2024/slt-demo@e6210e4 predict_pose.py::new_bbox (unchanged)
 def new_bbox(image: np.ndarray, keypoints: np.ndarray, lsi: int = 5, rsi: int = 6, sign_space: float = 5.0) -> tuple:
     """Calculates a signing bounding box based on shoulder coordinates and keypoint extent."""
     h, w = image.shape[:2]
@@ -206,6 +196,7 @@ def new_bbox(image: np.ndarray, keypoints: np.ndarray, lsi: int = 5, rsi: int = 
     return new_x0, new_y0, new_x1, new_y1
 
 
+# Origin: JSALT2024/slt-demo@e6210e4 predict_pose.py::mdeiapipe_to_xy (modified: renamed only)
 def mediapipe_to_xy(data, image_size: tuple = None) -> tuple:
     """Extracts absolute [x, y] coordinates from MediaPipe normalized landmark objects."""
     x = np.array([kp.x for kp in data])
@@ -218,6 +209,7 @@ def mediapipe_to_xy(data, image_size: tuple = None) -> tuple:
     return x, y
 
 
+# Origin: JSALT2024/slt-demo@e6210e4 predict_pose.py::crop_pad_image (unchanged)
 def crop_pad_image(image: np.ndarray, bbox: np.ndarray, border: float = 0.25) -> tuple:
     """Crops the image to a bounding box, pads it to make it a square, and adds a surrounding border."""
     x0, y0, x1, y1 = bbox
@@ -258,6 +250,7 @@ def crop_pad_image(image: np.ndarray, bbox: np.ndarray, border: float = 0.25) ->
     return cropped_image, new_bbox
 
 
+# Origin: JSALT2024/slt-demo@e6210e4 predict_pose.py::keypoints_out_format (unchanged apart from the renamed call)
 def keypoints_out_format(mp_keypoints, image_size: tuple) -> np.ndarray:
     """Formats MediaPipe landmark objects into a standard numpy array containing [x, y, z, visibility]."""
     if len(mp_keypoints) >= 1:
@@ -271,6 +264,7 @@ def keypoints_out_format(mp_keypoints, image_size: tuple) -> np.ndarray:
         return []
 
 
+# Origin: JSALT2024/slt-demo@e6210e4 predict_pose.py::distance_matrix (unchanged)
 def distance_matrix(P: list, Q: list) -> np.ndarray:
     """Computes a Euclidean distance matrix between two lists of coordinates."""
     dis_max = np.zeros([len(P), len(Q)])
@@ -281,6 +275,7 @@ def distance_matrix(P: list, Q: list) -> np.ndarray:
     return dis_max
 
 
+# Origin: JSALT2024/slt-demo@e6210e4 predict_pose.py::process_hands (modified: fixed single-hand branch, len() check and .lower() call)
 def process_hands(mp_hand_keypoints, mp_handedness, pose_keypoints, image_size: tuple, yolo_pose_keypoints=None) -> dict:
     """
     Tracks and assigns detected hands to left/right sides.
@@ -350,73 +345,61 @@ def process_hands(mp_hand_keypoints, mp_handedness, pose_keypoints, image_size: 
     return out
 
 
-def format_log(text: str, start_time: float = None, target_col: int = 64) -> str:
-    """Formats a log message with tabulators aligning timestamps in a clean column."""
-    if start_time is not None:
-        elapsed = time.time() - start_time
-        time_str = f"[{elapsed:6.2f} s since start]"
-    else:
-        time_str = ""
-    num_tabs = max(1, (target_col - len(text) + 7) // 8)
-    tabs = "\t" * num_tabs
-    return f"{text}{tabs}{time_str}"
-
-
-def predict_pose(video: List[np.ndarray], models: tuple, sign_space=4, yolo_sign_space=4, progress=None, start_time=None) -> dict:
+# Origin: JSALT2024/slt-demo@e6210e4 predict_pose.py::predict_pose (modified: logging, 512x512 rescale; YOLO box
+#         skip/fallback and sign-space logic taken from JSALT2024/PoseEstimation pose_prediction_parallel.py::predict,
+#         the script that extracted the training keypoints; unused RGB crops commented out; face/hand boxes
+#         attached to each frame's keypoints)
+def predict_pose(video: List[np.ndarray], models: tuple, sign_space=4, yolo_sign_space=4, start_time=None, log_callback=None, yolo_device=None) -> dict:
     """
-    Extracts keypoints and cropped regional structures from video frames.
-    
+    Extracts keypoints from video frames.
+
     1. Runs YOLOv8-pose to compute the subject's signing box center.
     2. Runs MediaPipe Pose, Hands, and Face landmarkers on cropped YOLO space.
     3. Aligns and shifts all landmarks into standard coordinate frames.
-    4. Crops face and hand boxes (DINO crops) for visual translation features.
+    4. Computes face and hand boxes (drawn in the keypoint video) and the 512x512 sign-space keypoints for the model.
     """
+    emit_log = make_emitter(start_time, log_callback)
+
     hand_detector, pose_detector, face_detector, yolo_model = models
     total_imgs = len(video)
     results = {
         "images": video,
         "keypoints": [],
-        "cropped_images": [],
+        # "cropped_images": [],  # Unused RGB crop
         "cropped_keypoints": [],
         "sign_space": [],
-        "cropped_left_hand": [],
-        "cropped_right_hand": [],
-        "cropped_face": [],
+        # "cropped_left_hand": [],  # Unused RGB crop
+        # "cropped_right_hand": [],  # Unused RGB crop
+        # "cropped_face": [],  # Unused RGB crop
         "bbox_left_hand": [],
         "bbox_right_hand": [],
         "bbox_face": [],
     }
 
     # Step 1: Run YOLO detector across frames to determine primary human center
-    t_yolo = time.time()
-    print(format_log(f"   [1b] YOLO detekce postavy ({total_imgs} snímků)...", start_time))
+    emit_log(f"  [1b] YOLO human detection ({total_imgs} frames)...", 0.06)
     yolo_predictions = []
     num_predictions = []
     for idx, image in enumerate(results["images"]):
-        bboxes, keypoints, confs = yolo_predict(image, yolo_model)
+        bboxes, keypoints, confs = yolo_predict(image, yolo_model, device=yolo_device)
         yolo_predictions.append([bboxes, keypoints, confs])
         num_predictions.append(len(bboxes))
         if (idx + 1) % 25 == 0 or (idx + 1) == total_imgs:
             pct = int(((idx + 1) / total_imgs) * 100)
-            print(format_log(f"      [1b] YOLO: {idx + 1}/{total_imgs} snímků ({pct} %)", start_time))
-            if progress is not None:
-                try:
-                    progress(0.05 + 0.15 * ((idx + 1) / total_imgs), desc=f"[1b] YOLO detekce: {idx + 1}/{total_imgs} ({pct}%)")
-                except Exception:
-                    pass
-    print(format_log("   [1b] YOLO detekce dokončena", start_time))
+            emit_log(f"      [1b] YOLO: {idx + 1}/{total_imgs} frames ({pct}%)", 0.05 + 0.15 * ((idx + 1) / total_imgs))
+    emit_log("  [1b] YOLO detection completed", 0.20)
         
     # Return zeroed outputs if no human subject is detected in any frames
     if np.sum(num_predictions) == 0:
         _h, _w = results["images"][0].shape[:2]
         for idx in range(len(results["images"])):
             results["keypoints"].append({'pose_landmarks': [], 'right_hand_landmarks': [], 'left_hand_landmarks': [], 'face_landmarks': []})
-            results["cropped_images"].append(results["images"][idx])
+            # results["cropped_images"].append(results["images"][idx])  # Unused RGB crop
             results["cropped_keypoints"].append({'pose_landmarks': [], 'right_hand_landmarks': [], 'left_hand_landmarks': [], 'face_landmarks': []})
             results["sign_space"].append([0, 0, _w, _h])
-            results["cropped_left_hand"].append(np.zeros([224, 224, 3], dtype=np.uint8))
-            results["cropped_right_hand"].append(np.zeros([224, 224, 3], dtype=np.uint8))
-            results["cropped_face"].append(np.zeros([224, 224, 3], dtype=np.uint8))
+            # results["cropped_left_hand"].append(np.zeros([224, 224, 3], dtype=np.uint8))  # Unused RGB crop
+            # results["cropped_right_hand"].append(np.zeros([224, 224, 3], dtype=np.uint8))  # Unused RGB crop
+            # results["cropped_face"].append(np.zeros([224, 224, 3], dtype=np.uint8))  # Unused RGB crop
             results["bbox_left_hand"].append([])
             results["bbox_right_hand"].append([])
             results["bbox_face"].append([])    
@@ -430,25 +413,24 @@ def predict_pose(video: List[np.ndarray], models: tuple, sign_space=4, yolo_sign
             continue
 
         _x0, _y0, _x1, _y1 = new_bbox(image, keypoints[0], lsi=5, rsi=6, sign_space=yolo_sign_space)
+        if sum([_x0, _y0, _x1, _y1]) == 0:
+            continue
 
         x0.append(_x0)
         y0.append(_y0)
         x1.append(_x1)
         y1.append(_y1)
 
+    # Median YOLO box, computed as in pose_prediction_parallel.py (the script that made the training keypoints)
     if len(x0) == 0:
         ih, iw = results["images"][0].shape[:2]
         x0y, y0y, x1y, y1y = 0, 0, iw, ih
     else:
-        ih, iw = results["images"][0].shape[:2]
-        x0y = max(0, min(iw, int(np.round(np.median(x0)))))
-        y0y = max(0, min(ih, int(np.round(np.median(y0)))))
-        x1y = max(x0y + 1, min(iw, int(np.round(np.median(x1)))))
-        y1y = max(y0y + 1, min(ih, int(np.round(np.median(y1)))))
+        x0y, y0y, x1y, y1y = (int(np.round(np.median(v))) for v in (x0, y0, x1, y1))
 
     # Step 2: Extract fine-grained landmarks using MediaPipe inside the YOLO crop region
     t_mp = time.time()
-    print(format_log(f"   [1c] MediaPipe extrakce bodů ({total_imgs} snímků)...", start_time))
+    emit_log(f"  [1c] MediaPipe keypoint extraction ({total_imgs} frames)...", 0.20)
     mp_keypoints_list = []
     x0, y0, x1, y1 = [], [], [], []
     for idx, image in enumerate(results["images"]):
@@ -491,26 +473,21 @@ def predict_pose(video: List[np.ndarray], models: tuple, sign_space=4, yolo_sign
                 keypoints[name][:, 0] += x0y
                 keypoints[name][:, 1] += y0y
 
-        # Gather points to determine frame's specific signing bounding box
-        kp_all_x = []
-        kp_all_y = []
-        
-        # Use only first 25 pose landmarks (torso and shoulders) to define bounds
-        if len(keypoints['pose_landmarks']) > 0:
-            kp_all_x.extend(keypoints['pose_landmarks'][:25, 0])
-            kp_all_y.extend(keypoints['pose_landmarks'][:25, 1])
-        if len(keypoints['face_landmarks']) > 0:
-            kp_all_x.extend(keypoints['face_landmarks'][:, 0])
-            kp_all_y.extend(keypoints['face_landmarks'][:, 1])
-        if len(keypoints['left_hand_landmarks']) > 0:
-            kp_all_x.extend(keypoints['left_hand_landmarks'][:, 0])
-            kp_all_y.extend(keypoints['left_hand_landmarks'][:, 1])
-        if len(keypoints['right_hand_landmarks']) > 0:
-            kp_all_x.extend(keypoints['right_hand_landmarks'][:, 0])
-            kp_all_y.extend(keypoints['right_hand_landmarks'][:, 1])
-
-        if len(kp_all_x) > 0:
+        # This frame's signing box, as in pose_prediction_parallel.py: only frames with a detected pose count,
+        # since the box is measured from the shoulders (indices 11 and 12 of the first 25 pose landmarks).
+        # All detected faces and hands are included, before the hands are assigned to left/right.
+        if len(pose_prediction.pose_landmarks) == 1:
+            kp_all_x = []
+            kp_all_y = []
+            for landmarks in [pose_prediction.pose_landmarks[0][:25],
+                              *face_prediction.face_landmarks,
+                              *hand_prediction.hand_landmarks]:
+                x, y = mediapipe_to_xy(landmarks, (yih, yiw))
+                kp_all_x.extend(x)
+                kp_all_y.extend(y)
             kp_all = np.array((kp_all_x, kp_all_y)).T
+            kp_all[:, 0] += x0y
+            kp_all[:, 1] += y0y
             _x0, _y0, _x1, _y1 = new_bbox(image, kp_all, lsi=11, rsi=12, sign_space=sign_space)
             x0.append(_x0)
             y0.append(_y0)
@@ -523,13 +500,8 @@ def predict_pose(video: List[np.ndarray], models: tuple, sign_space=4, yolo_sign
             pct = int(((idx + 1) / total_imgs) * 100)
             elapsed = time.time() - t_mp
             fps_speed = (idx + 1) / elapsed if elapsed > 0 else 0
-            print(format_log(f"      [1c] MediaPipe: {idx + 1}/{total_imgs} snímků ({pct} %) [{fps_speed:.1f} sn./s]", start_time))
-            if progress is not None:
-                try:
-                    progress(0.20 + 0.50 * ((idx + 1) / total_imgs), desc=f"[1c] MediaPipe extrakce: {idx + 1}/{total_imgs} ({pct}%)")
-                except Exception:
-                    pass
-    print(format_log("   [1c] MediaPipe extrakce dokončena", start_time))
+            emit_log(f"      [1c] MediaPipe: {idx + 1}/{total_imgs} frames ({pct}%) [{fps_speed:.1f} fps]", 0.20 + 0.50 * ((idx + 1) / total_imgs))
+    emit_log("  [1c] MediaPipe extraction completed", 0.70)
 
     # Compute a median MediaPipe signing box to prevent coordinate jitter
     if len(x0) == 0:
@@ -539,19 +511,14 @@ def predict_pose(video: List[np.ndarray], models: tuple, sign_space=4, yolo_sign
         x1mp = iw
         y1mp = ih
     else:
-        ih, iw = video[0].shape[:2]
-        x0mp = max(0, min(iw, int(np.round(np.median(x0)))))
-        y0mp = max(0, min(ih, int(np.round(np.median(y0)))))
-        x1mp = max(x0mp + 1, min(iw, int(np.round(np.median(x1)))))
-        y1mp = max(y0mp + 1, min(ih, int(np.round(np.median(y1)))))
+        x0mp, y0mp, x1mp, y1mp = (int(np.round(np.median(v))) for v in (x0, y0, x1, y1))
 
-    # Step 3: Crop and extract final features (Loop 3)
-    t_crop = time.time()
-    print(format_log(f"   [1d] Příprava ořezů a bounding boxů ({total_imgs} snímků)...", start_time))
+    # Step 3: Face and hand boxes, and keypoints in the 512x512 sign space (Loop 3)
+    emit_log(f"  [1d] Preparing bounding boxes & sign-space keypoints ({total_imgs} frames)...", 0.71)
     for idx, (image, keypoints) in enumerate(zip(results["images"], mp_keypoints_list)):
         cropped_image, pad_bbox = crop_pad_image(image, (x0mp, y0mp, x1mp, y1mp), border=0)
 
-        # Generate Dino crops for hands and face regions
+        # Face and hand boxes (originally the regions of the DINO image crops)
         name_to_keypoints = [
             ("face", keypoints['face_landmarks']),
             ("left_hand", keypoints['left_hand_landmarks']),
@@ -564,21 +531,34 @@ def predict_pose(video: List[np.ndarray], models: tuple, sign_space=4, yolo_sign
                 x, y, w, h = cv2.boundingRect(kp)
                 cropped_local_bbox = get_centered_box(kp, np.max([w, h]), scale_factor=1.2)
                 cropped_local_bbox = adjust_bounding_box(cropped_local_bbox, image.shape)
-                cropped_local_image = crop_frame(image, cropped_local_bbox)
+                # cropped_local_image = crop_frame(image, cropped_local_bbox)  # Unused RGB crop
                 x0_box, y0_box, w_box, h_box = cropped_local_bbox
                 cropped_local_bbox = [x0_box, y0_box, x0_box + w_box, y0_box + h_box]
             else:
-                cropped_local_image = np.zeros([224, 224, 3], dtype=np.uint8)
+                # cropped_local_image = np.zeros([224, 224, 3], dtype=np.uint8)  # Unused RGB crop
                 cropped_local_bbox = []
             results[f"bbox_{name}"].append(cropped_local_bbox)
-            results[f"cropped_{name}"].append(cropped_local_image)
+            # results[f"cropped_{name}"].append(cropped_local_image)  # Unused RGB crop
 
-        # Offset keypoints to final cropped coordinates
-        x_move = pad_bbox[0]
-        y_move = pad_bbox[1]
+        # Scale keypoints to 512x512 (matches pose_prediction_parallel.py training data)
+        oh, ow = cropped_image.shape[:2]
+        if oh > 0 and ow > 0:
+            # cropped_image_512 = cv2.resize(cropped_image, [512, 512])  # Unused RGB crop
+            scale_x = 512.0 / ow
+            scale_y = 512.0 / oh
+        else:
+            # cropped_image_512 = cropped_image  # Unused RGB crop
+            scale_x = 1.0
+            scale_y = 1.0
+
+        # Offset keypoints to final cropped coordinates scaled to 512x512
+        x_move = pad_bbox[0] * scale_x
+        y_move = pad_bbox[1] * scale_y
         keypoints_cropped = deepcopy(keypoints)
         for name in keypoints_cropped:
             if len(keypoints_cropped[name]) > 0:
+                keypoints_cropped[name][:, 0] *= scale_x
+                keypoints_cropped[name][:, 1] *= scale_y
                 keypoints_cropped[name][:, 0] -= x_move
                 keypoints_cropped[name][:, 1] -= y_move
                 
@@ -586,18 +566,18 @@ def predict_pose(video: List[np.ndarray], models: tuple, sign_space=4, yolo_sign
                 keypoints_cropped[name] = np.round(keypoints_cropped[name][:, :2], 3).tolist()
                 keypoints[name] = np.round(keypoints[name][:, :2], 3).tolist()
 
+        # The keypoint video draws these boxes from each frame's keypoints
+        for name in ("face", "left_hand", "right_hand"):
+            keypoints[f"bbox_{name}"] = results[f"bbox_{name}"][-1]
+
         # Cache processing outputs
         results["keypoints"].append(keypoints)
-        results["cropped_images"].append(cropped_image)
+        # results["cropped_images"].append(cropped_image_512)  # Unused RGB crop
         results["cropped_keypoints"].append(keypoints_cropped)
         results["sign_space"].append(pad_bbox)
+    results["cropped_size"] = [512, 512]
     results["images"] = video
 
-    if progress is not None:
-        try:
-            progress(0.72, desc="[1d] Ořezy dokončeny")
-        except Exception:
-            pass
-    print(format_log("   [1d] Ořezy dokončeny", start_time))
+    emit_log("  [1d] Bounding boxes & sign-space keypoints completed", 0.74)
 
     return results

@@ -12,6 +12,7 @@ import json
 import pathlib
 import re
 from torchvision import transforms
+# slt-demo change: `import utils` and `from config import ...` removed, package-relative import (see UPSTREAM.md)
 # from config import rgb_dirs, pose_dirs
 from Uni_Sign.normalization import (local_keypoint_normalization, global_keypoint_normalization)
 
@@ -674,6 +675,7 @@ class Base_Dataset(Dataset.Dataset):
 
         return src_input, tgt_input
 
+# slt-demo change: copied here from upstream utils.py::load_dataset_file (training loader only)
 import gzip
 def load_dataset_file(filename):
     with gzip.open(filename, "rb") as f:

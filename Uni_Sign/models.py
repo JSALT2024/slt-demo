@@ -7,6 +7,7 @@ import torchvision
 from einops import rearrange
 
 import math
+# slt-demo change: package-relative imports, MT5Config added, mt5_path fixed here instead of config.py (see UPSTREAM.md)
 from Uni_Sign.stgcn_layers import Graph, get_stgcn_chain
 from Uni_Sign.deformable_attention_2d import DeformableAttention2D
 from transformers import MT5ForConditionalGeneration, T5Tokenizer, MT5Config
@@ -135,6 +136,7 @@ class Uni_Sign(nn.Module):
                                         nn.ReLU(),
                                     )
             
+            # slt-demo change: try/except around the init (RGB branch only, not used by the demo)
             for layer in self.fusion_gate:
                 try:
                     if isinstance(layer, nn.Conv1d):
@@ -143,6 +145,8 @@ class Uni_Sign(nn.Module):
                 except:
                     print("NOT IMPLEMENTED...")
 
+        # slt-demo change: upstream calls MT5ForConditionalGeneration.from_pretrained(mt5_path); the demo
+        # builds it from config.json only, since all mT5 weights come from the Uni-Sign checkpoint (strict=True).
         # Load only the model architecture structure from config.json
         mt5_config = MT5Config.from_pretrained(mt5_path)
         # Create model with uninitialized weights, which will be loaded in the next step

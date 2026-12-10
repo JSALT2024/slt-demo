@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <!-- slt-demo: compact 16:9 overview for a presentation, README header or report. -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+    <style>
+      .box   { fill: #fff; stroke: #000; stroke-width: 2.5; }
+      .thin  { fill: #fff; stroke: #000; stroke-width: 2; }
+      .res   { fill: #fff; stroke: #000; stroke-width: 6; }
+      .det   { fill: none; stroke: #000; stroke-width: 2; stroke-dasharray: 9 6; }
+      .edge  { fill: none; stroke: #000; stroke-width: 3.5; marker-end: url(#arrow); }
+      .sedge { fill: none; stroke: #000; stroke-width: 2.5; marker-end: url(#arrow); }
+      .sk    { fill: none; stroke: #000; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+      .skt   { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .title { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 56px; font-weight: bold; }
+      .sub   { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 28px; fill: #444; }
+      .t     { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 34px; font-weight: bold; }
+      .desc  { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 25px; }
+      .b     { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 23px; font-weight: bold; }
+      .lab   { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 20px; }
+      .small { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 21px; font-style: italic; fill: #444; }
+      .word  { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 48px; font-weight: bold; }
+      .num   { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 24px; font-weight: bold; fill: #fff; }
+    </style>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#fff"/>
+  <g transform="translate(0,40)">
+
+  <!-- Title -->
+  <text class="title" x="60" y="110">Sign Language Translation demo</text>
+  <text class="sub" x="60" y="160">American Sign Language video → English text, read from body, hand and face keypoints</text>
+
+  <!-- main arrows -->
+  <path class="edge" d="M380,560 H428"/>
+  <path class="edge" d="M890,560 H938"/>
+  <path class="edge" d="M1510,560 H1558"/>
+
+  <!-- ============================ 1 · Video ============================ -->
+  <rect class="box" x="60" y="220" width="320" height="680"/>
+  <circle cx="102" cy="264" r="24"/><text class="num" x="102" y="272" text-anchor="middle">1</text>
+  <text class="t" x="140" y="276">Video</text>
+
+  <!-- stacked frames with a play button -->
+  <rect class="box" x="128" y="380" width="200" height="150"/>
+  <rect class="box" x="110" y="400" width="200" height="150"/>
+  <rect class="box" x="92" y="420" width="200" height="150"/>
+  <path d="M170,456 L228,495 L170,534 Z" fill="#000"/>
+  <text class="small" x="220" y="610" text-anchor="middle">frames over time</text>
+
+  <text class="desc" x="84" y="820">upload, webcam</text>
+  <text class="desc" x="84" y="854">or example</text>
+
+  <!-- ============================ 2 · Keypoints ============================ -->
+  <rect class="box" x="430" y="220" width="460" height="680"/>
+  <circle cx="472" cy="264" r="24"/><text class="num" x="472" y="272" text-anchor="middle">2</text>
+  <text class="t" x="510" y="276">Keypoints</text>
+
+  <!-- YOLO person box -->
+  <rect class="det" x="500" y="310" width="320" height="370"/>
+  <text class="small" x="510" y="704">YOLOv8: where the signer is</text>
+
+  <!-- face -->
+  <circle cx="660" cy="388" r="42" class="sk"/>
+  <path class="skt" d="M642,402 Q660,416 678,402"/>
+  <g fill="#000">
+    <circle cx="645" cy="378" r="5"/><circle cx="675" cy="378" r="5"/>
+    <circle cx="642" cy="402" r="3.5"/><circle cx="660" cy="410" r="3.5"/><circle cx="678" cy="402" r="3.5"/>
+  </g>
+
+  <!-- body: shoulders, torso, arms -->
+  <path class="sk" d="M660,430 V480 M590,480 H730 M590,480 L605,640 H715 L730,480
+                      M590,480 L530,565 L548,474
+                      M730,480 L790,578 L692,560"/>
+  <g fill="#000">
+    <circle cx="590" cy="480" r="7"/><circle cx="730" cy="480" r="7"/>
+    <circle cx="530" cy="565" r="7"/><circle cx="790" cy="578" r="7"/>
+    <circle cx="548" cy="474" r="7"/><circle cx="692" cy="560" r="7"/>
+    <circle cx="605" cy="640" r="5"/><circle cx="715" cy="640" r="5"/>
+  </g>
+
+  <!-- raised hand (image left) -->
+  <path class="skt" d="M548,474 L524,444 M548,474 L534,424 M548,474 L550,416 M548,474 L566,424 M548,474 L578,444"/>
+  <g fill="#000">
+    <circle cx="524" cy="444" r="4"/><circle cx="534" cy="424" r="4"/><circle cx="550" cy="416" r="4"/><circle cx="566" cy="424" r="4"/><circle cx="578" cy="444" r="4"/>
+    <circle cx="536" cy="459" r="3"/><circle cx="541" cy="449" r="3"/><circle cx="549" cy="445" r="3"/><circle cx="557" cy="449" r="3"/><circle cx="563" cy="459" r="3"/>
+  </g>
+
+  <!-- hand at the chest (image right) -->
+  <path class="skt" d="M692,560 L662,534 M692,560 L652,546 M692,560 L648,562 M692,560 L652,577 M692,560 L664,590"/>
+  <g fill="#000">
+    <circle cx="662" cy="534" r="4"/><circle cx="652" cy="546" r="4"/><circle cx="648" cy="562" r="4"/><circle cx="652" cy="577" r="4"/><circle cx="664" cy="590" r="4"/>
+    <circle cx="677" cy="547" r="3"/><circle cx="672" cy="553" r="3"/><circle cx="670" cy="561" r="3"/><circle cx="672" cy="569" r="3"/><circle cx="678" cy="575" r="3"/>
+  </g>
+
+  <!-- counts -->
+  <text class="desc" x="450" y="770">MediaPipe finds the points;</text>
+  <text class="desc" x="450" y="804">the model uses <tspan font-weight="bold">69</tspan> per frame:</text>
+  <text class="lab" x="450" y="854">body 9 · hands 2 × 21 · face 18</text>
+
+  <!-- ============================ 3 · Uni-Sign ============================ -->
+  <rect class="box" x="940" y="220" width="570" height="680"/>
+  <circle cx="982" cy="264" r="24"/><text class="num" x="982" y="272" text-anchor="middle">3</text>
+  <text class="t" x="1020" y="276">Uni-Sign model</text>
+
+  <!-- four part graphs -->
+  <rect class="thin" x="962" y="310" width="120" height="120"/>
+  <rect class="thin" x="1096" y="310" width="120" height="120"/>
+  <rect class="thin" x="1230" y="310" width="120" height="120"/>
+  <rect class="thin" x="1364" y="310" width="120" height="120"/>
+
+  <!-- body graph: nose, ears, shoulders, elbows, wrists -->
+  <path class="skt" d="M1022,340 L1008,334 M1022,340 L1036,334 M1022,340 L998,362 M1022,340 L1046,362 M998,362 L988,386 L994,404 M1046,362 L1056,386 L1050,404"/>
+  <g fill="#000">
+    <circle cx="1022" cy="340" r="4"/><circle cx="1008" cy="334" r="3.5"/><circle cx="1036" cy="334" r="3.5"/>
+    <circle cx="998" cy="362" r="4"/><circle cx="1046" cy="362" r="4"/><circle cx="988" cy="386" r="4"/><circle cx="1056" cy="386" r="4"/>
+    <circle cx="994" cy="404" r="4"/><circle cx="1050" cy="404" r="4"/>
+  </g>
+  <text class="lab" x="1022" y="424" text-anchor="middle" style="font-size:16px">body</text>
+
+  <!-- left hand -->
+  <path class="skt" d="M1156,400 L1130,370 M1156,400 L1140,344 M1156,400 L1156,336 M1156,400 L1172,344 M1156,400 L1184,360"/>
+  <g fill="#000"><circle cx="1156" cy="400" r="4"/>
+    <circle cx="1130" cy="370" r="3.5"/><circle cx="1140" cy="344" r="3.5"/><circle cx="1156" cy="336" r="3.5"/><circle cx="1172" cy="344" r="3.5"/><circle cx="1184" cy="360" r="3.5"/>
+    <circle cx="1143" cy="385" r="3"/><circle cx="1148" cy="372" r="3"/><circle cx="1156" cy="368" r="3"/><circle cx="1164" cy="372" r="3"/><circle cx="1170" cy="380" r="3"/></g>
+  <text class="lab" x="1156" y="424" text-anchor="middle" style="font-size:16px">left hand</text>
+
+  <!-- right hand (mirrored) -->
+  <path class="skt" d="M1290,400 L1316,370 M1290,400 L1306,344 M1290,400 L1290,336 M1290,400 L1274,344 M1290,400 L1262,360"/>
+  <g fill="#000"><circle cx="1290" cy="400" r="4"/>
+    <circle cx="1316" cy="370" r="3.5"/><circle cx="1306" cy="344" r="3.5"/><circle cx="1290" cy="336" r="3.5"/><circle cx="1274" cy="344" r="3.5"/><circle cx="1262" cy="360" r="3.5"/>
+    <circle cx="1303" cy="385" r="3"/><circle cx="1298" cy="372" r="3"/><circle cx="1290" cy="368" r="3"/><circle cx="1282" cy="372" r="3"/><circle cx="1276" cy="380" r="3"/></g>
+  <text class="lab" x="1290" y="424" text-anchor="middle" style="font-size:16px">right hand</text>
+
+  <!-- face graph: jaw, lips, eyes -->
+  <path class="skt" d="M1394,346 L1400,378 L1424,398 L1448,378 L1454,346
+                       M1410,380 L1424,374 L1438,380 L1424,386 Z"/>
+  <g fill="#000">
+    <circle cx="1394" cy="346" r="3.5"/><circle cx="1400" cy="378" r="3.5"/><circle cx="1424" cy="398" r="3.5"/><circle cx="1448" cy="378" r="3.5"/><circle cx="1454" cy="346" r="3.5"/>
+    <circle cx="1410" cy="380" r="3"/><circle cx="1424" cy="374" r="3"/><circle cx="1438" cy="380" r="3"/><circle cx="1424" cy="386" r="3"/>
+    <circle cx="1412" cy="340" r="3.5"/><circle cx="1436" cy="340" r="3.5"/><circle cx="1424" cy="358" r="3.5"/>
+  </g>
+  <text class="lab" x="1424" y="424" text-anchor="middle" style="font-size:16px">face</text>
+
+  <!-- arrows down to encoder -->
+  <path class="sedge" d="M1022,430 V466"/><path class="sedge" d="M1156,430 V466"/><path class="sedge" d="M1290,430 V466"/><path class="sedge" d="M1424,430 V466"/>
+
+  <!-- pose encoder -->
+  <rect class="thin" x="962" y="468" width="522" height="90"/>
+  <text class="b" x="1223" y="504" text-anchor="middle">pose encoder · ST-GCN</text>
+  <text class="lab" x="1223" y="536" text-anchor="middle">how each part moves, in space and over time</text>
+
+  <path class="sedge" d="M1223,558 V594"/>
+
+  <!-- one vector per frame -->
+  <g class="thin">
+    <rect x="1031" y="596" width="34" height="56"/><rect x="1073" y="596" width="34" height="56"/><rect x="1115" y="596" width="34" height="56"/>
+    <rect x="1157" y="596" width="34" height="56"/><rect x="1199" y="596" width="34" height="56"/><rect x="1241" y="596" width="34" height="56"/>
+    <rect x="1283" y="596" width="34" height="56"/><rect x="1325" y="596" width="34" height="56"/><rect x="1367" y="596" width="34" height="56"/>
+  </g>
+  <g stroke="#000" stroke-width="2">
+    <path d="M1036,612 H1060 M1036,624 H1060 M1036,636 H1060 M1078,612 H1102 M1078,624 H1102 M1078,636 H1102 M1120,612 H1144 M1120,624 H1144 M1120,636 H1144
+             M1162,612 H1186 M1162,624 H1186 M1162,636 H1186 M1204,612 H1228 M1204,624 H1228 M1204,636 H1228 M1246,612 H1270 M1246,624 H1270 M1246,636 H1270
+             M1288,612 H1312 M1288,624 H1312 M1288,636 H1312 M1330,612 H1354 M1330,624 H1354 M1330,636 H1354 M1372,612 H1396 M1372,624 H1396 M1372,636 H1396"/>
+  </g>
+  <text class="lab" x="1223" y="680" text-anchor="middle">one vector per frame</text>
+
+  <path class="sedge" d="M1223,690 V726"/>
+
+  <!-- mT5 -->
+  <rect class="thin" x="962" y="728" width="522" height="90"/>
+  <text class="b" x="1223" y="764" text-anchor="middle">language model · mT5-base</text>
+  <text class="lab" x="1223" y="796" text-anchor="middle">reads the vectors, writes the words</text>
+
+
+  <!-- ============================ 4 · Text ============================ -->
+  <rect class="res" x="1560" y="220" width="300" height="680"/>
+  <circle cx="1602" cy="264" r="24"/><text class="num" x="1602" y="272" text-anchor="middle">4</text>
+  <text class="t" x="1640" y="276">Text</text>
+  <text class="word" x="1710" y="576" text-anchor="middle">"book"</text>
+  <text class="desc" x="1584" y="820">English</text>
+  <text class="desc" x="1584" y="854">translation</text>
+
+  </g>
+</svg>
